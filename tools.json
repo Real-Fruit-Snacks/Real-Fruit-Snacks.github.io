@@ -123,16 +123,6 @@
       "site": "https://real-fruit-snacks.github.io/open-file/"
     },
     {
-      "repo": "one-billion-pixels",
-      "description": "Excavate one billion pixels in your browser, offline",
-      "language": "TypeScript",
-      "platform": "Browser",
-      "short": "one billion pixel excavation",
-      "in": "a single empty origin square",
-      "out": "one billion pixels carved offline",
-      "site": "https://real-fruit-snacks.github.io/one-billion-pixels/"
-    },
-    {
       "repo": "hash-bait",
       "description": "Drop poisoned shortcuts on SMB shares to coerce NTLM hashes",
       "language": "Rust",

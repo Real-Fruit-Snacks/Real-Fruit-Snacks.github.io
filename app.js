@@ -131,18 +131,8 @@
       site: "https://real-fruit-snacks.github.io/open-file/",
       repo: "https://github.com/Real-Fruit-Snacks/open-file"
     },
-    "one-billion-pixels": {
-      no: "#13",
-      language: "TypeScript",
-      platform: "Browser",
-      description: "Excavate one billion pixels in your browser, offline.",
-      inText: "a single empty origin square",
-      outText: "one billion pixels carved offline",
-      site: "https://real-fruit-snacks.github.io/one-billion-pixels/",
-      repo: "https://github.com/Real-Fruit-Snacks/one-billion-pixels"
-    },
     "hash-bait": {
-      no: "#14",
+      no: "#13",
       language: "Rust",
       platform: "Windows, Linux",
       description: "Drop poisoned shortcuts on SMB shares to coerce NTLM hashes.",
@@ -152,7 +142,7 @@
       repo: "https://github.com/Real-Fruit-Snacks/hash-bait"
     },
     "cred-spray": {
-      no: "#15",
+      no: "#14",
       language: "Python",
       platform: "Windows, Linux",
       description: "Bounded, protocol-aware credential spraying.",
@@ -162,7 +152,7 @@
       repo: "https://github.com/Real-Fruit-Snacks/cred-spray"
     },
     "ad-sweep": {
-      no: "#16",
+      no: "#15",
       language: "Rust",
       platform: "Windows, Linux",
       description: "Runs isolated Active Directory enumeration with NetExec.",
@@ -172,7 +162,7 @@
       repo: "https://github.com/Real-Fruit-Snacks/ad-sweep"
     },
     "shell-tunnel": {
-      no: "#17",
+      no: "#16",
       language: "Go",
       platform: "Windows, Linux",
       description: "Static SSH server for bind and reverse shells, PTY and SFTP.",
