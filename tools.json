@@ -64,7 +64,7 @@
     },
     {
       "repo": "powershell-toolbox",
-      "description": "A grab-bag of my PowerShell scripts, each one standalone",
+      "description": "PowerShell scripts that list, review and prune GitHub repos",
       "language": "PowerShell",
       "platform": "Windows",
       "short": "standalone scripts",
@@ -74,7 +74,7 @@
     },
     {
       "repo": "pwn-broker",
-      "description": "Keeps a box's targets, notes, creds, and tools in order",
+      "description": "Keeps HackTheBox targets, notes, creds, and tools in order",
       "language": "Python",
       "platform": "Kali Linux",
       "short": "HTB boxes in order",

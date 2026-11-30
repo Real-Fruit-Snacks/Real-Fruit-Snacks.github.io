@@ -1,6 +1,6 @@
 # real-fruit-snacks.github.io
 
-Flagship Cyclorama Dawn catalog for Real-Fruit-Snacks
+Catalog of every RFS tool, shown by what goes in and out
 
 Live at **[real-fruit-snacks.github.io](https://real-fruit-snacks.github.io/)**, built in the **Cyclorama Dawn · Steel & Beacon Orange** design system. One static, framework-free GitHub Pages site (`index.html`, `styles.css`, `app.js`, and self-hosted variable `.woff2` fonts in `fonts/`). Zero build server, zero third-party CDNs, zero tracking, full No-JS dark/light parity, WCAG AA contrast, and six interactive `LX` cyclorama lighting phases (`LX 001 Blackout` through `LX 512 Alabaster Day`).
 
