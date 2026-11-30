@@ -161,6 +161,16 @@
       "in": "`./build.sh reverse 10.10.14.5:4444`",
       "out": "PTY shell, SFTP & `-L`/`-R`/`-D` via ssh",
       "site": "https://real-fruit-snacks.github.io/shell-tunnel/"
+    },
+    {
+      "repo": "disk-sift",
+      "description": "Find large files and unused apps on Windows drives",
+      "language": "Rust",
+      "platform": "Windows",
+      "short": "disk usage & unused apps",
+      "in": "fixed NTFS drive (`C:\\`)",
+      "out": "ranked caches, old files & unused apps",
+      "site": "https://real-fruit-snacks.github.io/disk-sift/"
     }
   ],
   "around": [

@@ -170,6 +170,16 @@
       outText: "PTY shell, SFTP & -L/-R/-D via ssh",
       site: "https://real-fruit-snacks.github.io/shell-tunnel/",
       repo: "https://github.com/Real-Fruit-Snacks/shell-tunnel"
+    },
+    "disk-sift": {
+      no: "#17",
+      language: "Rust",
+      platform: "Windows",
+      description: "Find large files and unused apps on Windows drives.",
+      inText: "fixed NTFS drive (C:\\)",
+      outText: "ranked caches, old files & unused apps",
+      site: "https://real-fruit-snacks.github.io/disk-sift/",
+      repo: "https://github.com/Real-Fruit-Snacks/disk-sift"
     }
   };
 
