@@ -7,6 +7,7 @@ import { readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { buildSitemap } from "./make-sitemap.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OWNER = "Real-Fruit-Snacks";
@@ -62,6 +63,25 @@ for (const r of data.retired) {
   if (js.includes(`"${r}": {`)) {
     problems.push(`app.js still lists retired repo ${r} as an active tool`);
   }
+}
+
+let sitemap = "";
+try {
+  sitemap = readFileSync(join(ROOT, "sitemap.xml"), "utf8");
+} catch {
+  problems.push("sitemap.xml missing (run: node scripts/make-sitemap.mjs)");
+}
+if (sitemap && sitemap.replace(/\r\n/g, "\n") !== buildSitemap(data)) {
+  problems.push("sitemap.xml is out of date with tools.json (run: node scripts/make-sitemap.mjs)");
+}
+let robots = "";
+try {
+  robots = readFileSync(join(ROOT, "robots.txt"), "utf8");
+} catch {
+  problems.push("robots.txt missing");
+}
+if (robots && !robots.includes("Sitemap: https://real-fruit-snacks.github.io/sitemap.xml")) {
+  problems.push("robots.txt does not point at sitemap.xml");
 }
 
 if (problems.length) {
