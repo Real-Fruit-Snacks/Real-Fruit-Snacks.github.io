@@ -414,9 +414,14 @@
   });
 
   /* Table Row Selection */
+  const proofDeskEl = document.querySelector(".proof-desk");
   document.querySelectorAll(".tool-select-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       selectTool(btn.dataset.select, { updateHash: true });
+      if (proofDeskEl && window.matchMedia("(max-width: 1180px)").matches) {
+        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        proofDeskEl.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "nearest" });
+      }
     });
   });
 
@@ -433,27 +438,49 @@
     });
   }
 
-  if ("IntersectionObserver" in window) {
+  {
+    const scroller = document.querySelector(".stage-main");
     const sections = [
       { id: "top", el: document.querySelector(".cyc-hero") },
       { id: "catalog", el: document.getElementById("catalog") },
       { id: "standards", el: document.getElementById("standards") }
     ].filter((s) => s.el);
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible.length > 0) {
-          const hit = sections.find((s) => s.el === visible[0].target);
-          if (hit) setActiveNav(hit.id);
+    if (scroller && sections.length > 0) {
+      let rafId = 0;
+      const updateNav = () => {
+        rafId = 0;
+        const scRect = scroller.getBoundingClientRect();
+        const atBottom = scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 24;
+        if (atBottom) {
+          setActiveNav(sections[sections.length - 1].id);
+          return;
         }
-      },
-      { root: document.querySelector(".stage-main"), rootMargin: "-20% 0px -55% 0px", threshold: [0.1, 0.35, 0.6] }
-    );
-
-    sections.forEach((s) => observer.observe(s.el));
+        const marker = scRect.top + Math.min(220, scRect.height * 0.32);
+        let activeId = sections[0].id;
+        for (const s of sections) {
+          if (s.el.getBoundingClientRect().top <= marker) {
+            activeId = s.id;
+          }
+        }
+        setActiveNav(activeId);
+      };
+      scroller.addEventListener(
+        "scroll",
+        () => {
+          if (!rafId) rafId = window.requestAnimationFrame(updateNav);
+        },
+        { passive: true }
+      );
+      window.addEventListener(
+        "resize",
+        () => {
+          if (!rafId) rafId = window.requestAnimationFrame(updateNav);
+        },
+        { passive: true }
+      );
+      updateNav();
+    }
   }
 
   /* Stack Filter & Search */
