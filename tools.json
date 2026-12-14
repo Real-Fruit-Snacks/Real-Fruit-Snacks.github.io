@@ -1,194 +1,156 @@
 {
-  "_comment": "One entry per PUBLIC, non-archived repo in catalog display order. Keep in step with Real-Fruit-Snacks/art/make-board.py and rfs-brand/brand/org.toml. Verify with: node scripts/verify-catalog.mjs --check [--github]",
+  "_comment": "Edit the tools and resources here, then run node scripts/build.mjs. The other list contains public repository names only.",
   "tools": [
     {
       "repo": "screen-mark",
-      "description": "Screenshot capture and annotation in pure Rust",
+      "title": "Screen Mark",
+      "description": "Screenshot capture and annotation for Windows and Linux",
       "language": "Rust",
       "platform": "Windows, Linux",
-      "featured": true,
-      "short": "capture and annotate",
-      "in": "`Ctrl+PrintScreen`",
-      "out": "`screen-mark_2026-11-05_091412.png`",
-      "site": "https://real-fruit-snacks.github.io/screen-mark/"
-    },
-    {
-      "repo": "port-sync",
-      "description": "Keeps qBittorrent's port synced to Proton VPN",
-      "language": "Rust",
-      "platform": "Windows",
-      "short": "qBittorrent + Proton",
-      "in": "`Port pair 51037->51037`",
-      "out": "`listening port updated: 48213 -> 51037`",
-      "site": "https://real-fruit-snacks.github.io/port-sync/"
-    },
-    {
-      "repo": "carify",
-      "description": "Convert video for Uconnect USB playback, via ffmpeg",
-      "language": "sh, PowerShell",
-      "platform": "Windows, macOS, Linux",
-      "short": "video for Uconnect",
-      "in": "HEVC 10-bit · 1080p · AC3 5.1",
-      "out": "H.264 8-bit · 720p · AAC stereo",
-      "site": "https://real-fruit-snacks.github.io/carify/"
-    },
-    {
-      "repo": "certapi",
-      "description": "mTLS API client for the Windows certificate store",
-      "language": "C#",
-      "platform": "Windows",
-      "short": "mTLS via the cert store",
-      "in": "a client certificate in `CurrentUser\\My`",
-      "out": "200 OK; the key never left the store",
-      "site": "https://real-fruit-snacks.github.io/certapi/"
-    },
-    {
-      "repo": "identity-gen",
-      "description": "Offline generator for throwaway signup identities",
-      "language": "HTML",
-      "platform": "browser",
-      "short": "throwaway identities",
-      "in": "a signup form that wants too much",
-      "out": "a stand-in: name, handle, passphrase",
-      "site": "https://real-fruit-snacks.github.io/identity-gen/"
-    },
-    {
-      "repo": "amazon-order-sync",
-      "description": "Syncs your Amazon orders into local Markdown notes",
-      "language": "Rust",
-      "platform": "Windows, Linux",
-      "short": "orders to Markdown",
-      "in": "Amazon's order history",
-      "out": "one `Order-<id>.md` per order",
-      "site": "https://real-fruit-snacks.github.io/amazon-order-sync/"
-    },
-    {
-      "repo": "powershell-toolbox",
-      "description": "PowerShell scripts that list, review and prune GitHub repos",
-      "language": "PowerShell",
-      "platform": "Windows",
-      "short": "standalone scripts",
-      "in": "every repo your `gh` login sees",
-      "out": "one at a time: keep, archive or delete",
-      "site": "https://real-fruit-snacks.github.io/powershell-toolbox/"
-    },
-    {
-      "repo": "pwn-broker",
-      "description": "Keeps HackTheBox targets, notes, creds, and tools in order",
-      "language": "Python",
-      "platform": "Kali Linux",
-      "short": "HTB boxes in order",
-      "in": "`pwn-broker new`",
-      "out": "`2026-11-16_htb_forest.finished.tar.gz`",
-      "site": "https://real-fruit-snacks.github.io/pwn-broker/"
-    },
-    {
-      "repo": "pwn-shop",
-      "description": "Tool packages for pwn-broker, built from upstream releases",
-      "language": "Python",
-      "platform": "Kali Linux",
-      "short": "packages for pwn-broker",
-      "in": "an upstream release, pinned by SHA-256",
-      "out": "`kerbrute-1.0.3-1.zip`",
-      "site": "https://real-fruit-snacks.github.io/pwn-shop/"
-    },
-    {
-      "repo": "pwn-playbooks",
-      "description": "Playbooks for pwn-broker: read into the note, fill in, run",
-      "language": "Markdown",
-      "platform": "Kali Linux",
-      "short": "playbooks for the note",
-      "in": "`:Pb smb` in the note window",
-      "out": "`Playbook: SMB enumeration`, to fill in",
-      "site": "https://real-fruit-snacks.github.io/pwn-playbooks/"
-    },
-    {
-      "repo": "pwn-report",
-      "description": "Private, evidence-linked reports from pwn-broker archives",
-      "language": "Python",
-      "platform": "Kali Linux",
-      "short": "reports from box archives",
-      "in": "`2026-11-16_htb_forest.finished.tar.gz`",
-      "out": "`report.md`, every file with its SHA-256",
-      "site": "https://real-fruit-snacks.github.io/pwn-report/"
+      "in": "A selected window or region",
+      "out": "An annotated PNG or clipboard image",
+      "site": "https://real-fruit-snacks.github.io/screen-mark/",
+      "preview": "The markup toolbar above a lake scene with an arrow pointing to a group of birds.",
+      "keywords": "screenshot annotation arrows redact capture snip annotate"
     },
     {
       "repo": "open-file",
+      "title": "Open File",
       "description": "Learn and play chess in your browser, offline",
       "language": "TypeScript",
-      "platform": "browser",
-      "short": "offline chess trainer",
-      "in": "a blunder in one of your games",
-      "out": "a puzzle made from it",
-      "site": "https://real-fruit-snacks.github.io/open-file/"
-    },
-    {
-      "repo": "hash-bait",
-      "description": "Drop poisoned shortcuts on SMB shares to coerce NTLM hashes",
-      "language": "Rust",
-      "platform": "Windows, Linux",
-      "short": "NTLM hash coercion",
-      "in": "`//dc1/public` + responder IP",
-      "out": "poisoned `.url`/`.scf`/`.xml`, NetNTLMv2",
-      "site": "https://real-fruit-snacks.github.io/hash-bait/"
-    },
-    {
-      "repo": "cred-spray",
-      "description": "Bounded, protocol-aware credential spraying",
-      "language": "Python",
-      "platform": "Windows, Linux",
-      "short": "bounded cred spraying",
-      "in": "`scan.xml` + `credentials.txt`",
-      "out": "`results.json`, 7 explicit statuses",
-      "site": "https://real-fruit-snacks.github.io/cred-spray/"
-    },
-    {
-      "repo": "ad-sweep",
-      "description": "Runs isolated Active Directory enumeration with NetExec",
-      "language": "Rust",
-      "platform": "Windows, Linux",
-      "short": "isolated AD enum",
-      "in": "`10.0.0.1-2` + `credentials.txt`",
-      "out": "ordered `results.json` per target",
-      "site": "https://real-fruit-snacks.github.io/ad-sweep/"
-    },
-    {
-      "repo": "shell-tunnel",
-      "description": "Static SSH server for bind and reverse shells, PTY and SFTP",
-      "language": "Go",
-      "platform": "Windows, Linux",
-      "short": "static SSH shell server",
-      "in": "`./build.sh reverse 10.10.14.5:4444`",
-      "out": "PTY shell, SFTP & `-L`/`-R`/`-D` via ssh",
-      "site": "https://real-fruit-snacks.github.io/shell-tunnel/"
+      "platform": "Browser, Windows, macOS, Linux",
+      "in": "A chess position",
+      "out": "Suggested moves and an evaluation",
+      "site": "https://real-fruit-snacks.github.io/open-file/",
+      "preview": "The Open File analysis board alongside suggested moves and a position evaluation.",
+      "keywords": "chessboard lessons puzzle game offline analysis learn play chess"
     },
     {
       "repo": "disk-sift",
+      "title": "Disk Sift",
       "description": "Find large files and unused apps on Windows drives",
       "language": "Rust",
       "platform": "Windows",
-      "short": "disk usage & unused apps",
-      "in": "fixed NTFS drive (`C:\\`)",
-      "out": "ranked caches, old files & unused apps",
-      "site": "https://real-fruit-snacks.github.io/disk-sift/"
+      "in": "A drive or folder",
+      "out": "A map of disk usage by file type",
+      "site": "https://real-fruit-snacks.github.io/disk-sift/",
+      "preview": "A sample disk scan with file categories, storage totals and a map of folders.",
+      "keywords": "storage cleanup files programs space disk treemap inspect"
+    },
+    {
+      "repo": "identity-gen",
+      "title": "Identity Gen",
+      "description": "Create fictional profiles and avatars offline",
+      "language": "JavaScript",
+      "platform": "Browser",
+      "in": "A name and an illustration style",
+      "out": "A fictional profile and avatar",
+      "site": "https://real-fruit-snacks.github.io/identity-gen/",
+      "preview": "The avatar picker with a preview and a gallery of illustration styles.",
+      "keywords": "avatar generator fake sample data testing profile portrait make identities"
+    },
+    {
+      "repo": "stage-floor",
+      "title": "Stage Floor",
+      "description": "Manage T3 Code agents in a pixel art studio",
+      "language": "TypeScript, Rust",
+      "platform": "Windows, Browser, Android",
+      "in": "A sandbox or a T3 Code project",
+      "out": "A floor with a desk for each agent",
+      "site": "https://real-fruit-snacks.github.io/stage-floor/",
+      "preview": "A pixel art office with agent desks, a project sidebar and an active thread.",
+      "keywords": "agents coding development project desktop studio tauri hive manage T3 Code"
+    },
+    {
+      "repo": "carify",
+      "title": "Carify",
+      "description": "Prepare MP4 videos for Uconnect USB playback",
+      "language": "Bash, PowerShell",
+      "platform": "Windows, macOS, Linux",
+      "in": "Road trip.mkv with HEVC video",
+      "out": "A 720p MP4 with H.264 video and AAC",
+      "site": "https://real-fruit-snacks.github.io/carify/",
+      "preview": "The conversion preview compares video and audio tracks before and after encoding.",
+      "keywords": "USB movie ffmpeg video convert stereo car prepare Uconnect"
+    },
+    {
+      "repo": "certapi",
+      "title": "CertAPI",
+      "description": "mTLS API client for the Windows certificate store",
+      "language": "C#",
+      "platform": "Windows",
+      "in": "An HTTPS request and a certificate",
+      "out": "An HTTP response with status and body",
+      "site": "https://real-fruit-snacks.github.io/certapi/",
+      "preview": "An example request and formatted JSON response in the Windows client.",
+      "keywords": "mtls http request windows certificates API client JSON send mTLS requests"
+    },
+    {
+      "repo": "port-sync",
+      "title": "Port Sync",
+      "description": "Sync qBittorrent’s listening port with Proton VPN",
+      "language": "Rust",
+      "platform": "Windows",
+      "in": "A port forwarded by Proton VPN",
+      "out": "The same listening port in qBittorrent",
+      "site": "https://real-fruit-snacks.github.io/port-sync/",
+      "preview": "Port Sync shows that Proton VPN and qBittorrent both use port 49218.",
+      "keywords": "vpn torrent port forwarding reconnect tray sync forwarded"
+    },
+    {
+      "repo": "amazon-order-sync",
+      "title": "Amazon Order Sync",
+      "description": "Save Amazon orders as local Markdown notes",
+      "language": "Rust",
+      "platform": "Windows, Linux",
+      "in": "Order history from Amazon",
+      "out": "A local Markdown note for each order",
+      "site": "https://real-fruit-snacks.github.io/amazon-order-sync/",
+      "preview": "Fictional orders grouped by month in the local order dashboard.",
+      "keywords": "notes purchases order receipt archive markdown export save orders"
+    },
+    {
+      "repo": "powershell-toolbox",
+      "title": "PowerShell Toolbox",
+      "description": "List GitHub repos, build a digest and review each project",
+      "language": "PowerShell",
+      "platform": "Windows, Linux",
+      "in": "Your GitHub repositories",
+      "out": "A table of names, languages and activity",
+      "site": "https://real-fruit-snacks.github.io/powershell-toolbox/",
+      "preview": "The list script with format controls, a table of example repositories and a copyable command.",
+      "keywords": "github git report digest list scripts powershell pwsh review repositories"
     }
   ],
   "around": [
     {
       "repo": "rfs-brand",
-      "description": "RFS brand system, profile art, and repo templates",
-      "site": "https://real-fruit-snacks.github.io/rfs-brand/"
+      "description": "RFS brand manual, artwork and favicon generator",
+      "site": "https://real-fruit-snacks.github.io/rfs-brand/",
+      "title": "Brand manual"
     },
     {
       "repo": "rfs-themes",
-      "description": "Cyclorama Dawn themes and ports for everyday apps",
-      "site": "https://real-fruit-snacks.github.io/rfs-themes/"
+      "description": "Dark and light themes for 56 editors, terminals and apps",
+      "site": "https://real-fruit-snacks.github.io/rfs-themes/",
+      "title": "RFS Themes"
     },
     {
       "repo": "rfs.tools",
-      "description": "The front door at rfs.tools, one page pointing at GitHub",
-      "site": "https://rfs.tools/"
+      "description": "Start at rfs.tools for project and GitHub links",
+      "site": "https://rfs.tools/",
+      "title": "rfs.tools"
     }
   ],
-  "retired": []
+  "retired": [],
+  "other": [
+    "ad-sweep",
+    "cred-spray",
+    "hash-bait",
+    "pwn-broker",
+    "pwn-playbooks",
+    "pwn-report",
+    "pwn-shop",
+    "shell-tunnel"
+  ]
 }

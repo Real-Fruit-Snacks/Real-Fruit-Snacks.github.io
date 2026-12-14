@@ -1,25 +1,49 @@
-# real-fruit-snacks.github.io
+# Real-Fruit-Snacks tool catalog
 
-Catalog of every RFS tool, shown by what goes in and out
+Find local-first tools for desktop, browser and terminal
 
-Live at **[real-fruit-snacks.github.io](https://real-fruit-snacks.github.io/)**, built in the **Cyclorama Dawn · Steel & Beacon Orange** design system. One static, framework-free GitHub Pages site (`index.html`, `styles.css`, `app.js`, and self-hosted variable `.woff2` fonts in `fonts/`). Zero build server, zero third-party CDNs, zero tracking, full No-JS dark/light parity, WCAG AA contrast, and six interactive `LX` cyclorama lighting phases (`LX 001 Blackout` through `LX 512 Alabaster Day`).
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/cover-light.svg">
+  <img src="docs/assets/cover-dark.svg" alt="Tool catalog beside the sunrise over an alpine lake" width="100%">
+</picture>
 
-## Structure
+[Browse tools](https://real-fruit-snacks.github.io/#catalog) · [Repository index](https://real-fruit-snacks.github.io/#repositories) · [Brand manual](https://real-fruit-snacks.github.io/rfs-brand/)
 
-| Path | What it is |
-|---|---|
-| `index.html`, `styles.css`, `app.js` | Interactive Cyclorama Dawn showcase, 17-tool Cue Sheet, sticky Proof Desk, and Core Principles |
-| `tools.json` | Canonical list of the 17 active public tools and 3 supporting repos |
-| `scripts/verify-catalog.mjs` | Zero-dependency Node script validating `tools.json`, `index.html`, `app.js`, and optional live GitHub visibility/archive status (`--github`) |
-| `fonts/` | Self-hosted variable SIL OFL WOFF2 files (`Big Shoulders Stencil`, `Albert Sans`, `Azeret Mono`) |
-| `icon.svg`, `favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, `icon-*.png`, `manifest.webmanifest`, `assets/og.png` | Web icons and `1280×640` social card synced from [`rfs-brand`](https://github.com/Real-Fruit-Snacks/rfs-brand) |
-| `DESIGN.md` | Complete Cyclorama Dawn design system reference |
+## Find a project
 
-## Verifying the catalog
+- Press `Ctrl` + `/` and type a task, or filter by platform and language.
+- Choose a tool to see an example, its inputs and its outputs.
+- Open the project page for downloads or a browser app.
+- Copy a direct link to a tool or its Git clone command.
+
+For example, [Screen Mark](https://real-fruit-snacks.github.io/#tool=screen-mark)
+turns a selected window or region into an annotated image.
+
+## Run locally
+
+From the repository root, serve the checked-in files with Python 3.
 
 ```sh
-node scripts/verify-catalog.mjs --check
-node scripts/verify-catalog.mjs --check --github
+python -m http.server 8000 --bind 127.0.0.1
 ```
 
-When adding, renaming, or archiving a public repository, update `tools.json`, `index.html`, `app.js`, [`Real-Fruit-Snacks/art/make-board.py`](https://github.com/Real-Fruit-Snacks/Real-Fruit-Snacks), and [`rfs-brand/brand/org.toml`](https://github.com/Real-Fruit-Snacks/rfs-brand) together.
+Open [the local catalog](http://127.0.0.1:8000/). No build or package install is required.
+Filters run in the browser. Project links take you to the individual sites.
+
+## Update the catalog
+
+Edit [tools.json](tools.json), then rebuild and check the site with Node.js 24.
+
+```sh
+node scripts/build.mjs
+node --test tests/catalog.test.mjs
+node scripts/verify-catalog.mjs --check
+```
+
+See the [maintenance guide](docs/CATALOG.md) for artwork, inventory checks and publishing.
+[Report a broken link](https://github.com/Real-Fruit-Snacks/Real-Fruit-Snacks.github.io/issues) in this repository.
+
+## License
+
+The bundled fonts use the [SIL Open Font License](assets/fonts/OFL.txt).
+This site has no separate code license. Each linked project has its own terms.

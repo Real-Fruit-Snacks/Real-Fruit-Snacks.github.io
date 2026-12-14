@@ -1,0 +1,109 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { render, buildSitemap, repositoryNames, validate, HOST } from "../scripts/build.mjs";
+import { compareInventory } from "../scripts/verify-catalog.mjs";
+
+const source = JSON.parse(readFileSync(new URL("../tools.json", import.meta.url), "utf8"));
+const inventory = repositoryNames(source).map((name) => ({
+  name,
+  archived: source.retired.includes(name),
+}));
+
+test("every public name appears exactly once and private projects are excluded", () => {
+  compareInventory(source, [...inventory, { name: "private-example", private: true }]);
+  assert.throws(() => compareInventory(source, inventory.slice(1)), /Missing from the public account/);
+  assert.throws(
+    () => compareInventory(source, [...inventory, { name: "new-app", archived: false }]),
+    /Missing from the catalog · new-app/,
+  );
+  const copy = structuredClone(source);
+  copy.other.push(copy.tools[0].repo.toUpperCase());
+  assert.throws(() => validate(copy), /Duplicate repository/);
+});
+
+test("the inventory flags projects that become private or are archived", () => {
+  for (const field of ["private", "archived"]) {
+    const repos = structuredClone(inventory);
+    repos[0][field] = true;
+    assert.throws(
+      () => compareInventory(source, repos),
+      /Missing from the public account|Archive status differs/,
+    );
+  }
+});
+
+test("all project pages have a local example and usable links without JavaScript", () => {
+  const html = render(source);
+  for (const item of source.tools) {
+    assert.ok(html.includes(`id="${item.repo}" class="tool"`));
+    assert.ok(html.includes(`src="assets/tools/${item.repo}.svg"`));
+    assert.ok(html.includes(`href="${item.site}"`));
+    assert.ok(html.includes(`href="https://github.com/Real-Fruit-Snacks/${item.repo}"`));
+    for (const mode of ["dark", "light"])
+      assert.ok(html.includes(`assets/examples/${item.repo}-${mode}.webp`));
+  }
+});
+
+test("names without guides stay out of the finder and off the sitemap", () => {
+  const data = structuredClone(source);
+  data.other.push("listed-name");
+  const html = render(data);
+  assert.match(html, /<li id="listed-name">listed-name<\/li>/);
+  assert.doesNotMatch(html, /data-repo="listed-name"/);
+  assert.doesNotMatch(buildSitemap(data), /listed-name/);
+});
+
+test("missing pages keep their links and artwork at any path depth", () => {
+  const page = readFileSync(new URL("../404.html", import.meta.url), "utf8");
+  const html = render(source);
+  assert.match(page, /name="robots" content="noindex"/);
+  for (const [, path] of page.matchAll(/(?:href|src)="([^"]+)"/g)) {
+    const url = new URL(path, HOST + "old/project/page");
+    assert.equal(url.origin, new URL(HOST).origin);
+    if (url.pathname === "/") {
+      if (url.hash) assert.ok(html.includes('id="' + url.hash.slice(1) + '"'));
+    } else {
+      const file = new URL(".." + url.pathname, import.meta.url);
+      assert.ok(readFileSync(file).length);
+    }
+  }
+});
+
+test("the sitemap includes only addresses on the catalog host", () => {
+  const wanted = [
+    HOST,
+    ...[...source.tools, ...source.around].map((t) => t.site).filter((url) => url.startsWith(HOST)),
+  ];
+  const actual = [...buildSitemap(source).matchAll(/<loc>(.+?)<\/loc>/g)].map((m) => m[1]);
+  assert.deepEqual(actual, wanted);
+  assert.equal(new Set(actual).size, actual.length);
+});
+
+test("text renders as text in both HTML and structured data", () => {
+  const data = structuredClone(source);
+  const label = 'A & B </script><b>"quoted"</b>';
+  data.tools[0].title = label;
+  const html = render(data);
+  assert.ok(html.includes("A &amp; B &lt;/script&gt;&lt;b&gt;&quot;quoted&quot;&lt;/b&gt;"));
+  const schema = JSON.parse(html.match(/application\/ld\+json">(.+?)<\/script>/)[1]);
+  assert.equal(schema.mainEntity.itemListElement[0].name, label);
+});
+
+test("invalid paths, project addresses and filters cannot enter a build", () => {
+  for (const entry of [
+    { repo: ".." },
+    { repo: "a/b" },
+    { site: "https://example.org/" },
+    { in: "" },
+    { platform: "Browser,Windows" },
+    { language: "Go, Go" },
+    { preview: null },
+    { unused: "obsolete" },
+  ]) {
+    const data = structuredClone(source);
+    Object.assign(data.tools[0], entry);
+    assert.throws(() => render(data));
+    assert.throws(() => buildSitemap(data));
+  }
+});

@@ -1,26 +1,31 @@
 name: links
 
-# Links in the page and the docs. Monthly as well, because the tool pages they point at move without
-# this repo changing.
 on:
   push:
     branches: [main]
-    paths: ['**.md', '**.html', 'tools.json']
+    paths: ['**.md', '**.html', 'tools.json', '.github/workflows/links.yml']
   schedule:
     - cron: '41 6 4 * *'
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   lychee:
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v5
-      - uses: lycheeverse/lychee-action@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
           args: >-
             --no-progress --max-retries 4 --retry-wait-time 10 --timeout 30
-            --accept 200,206,429
-            './**/*.md' './*.html'
+            --accept 200,206
+            --exclude '^http://127\.0\.0\.1'
+            README.md 'docs/*.md' index.html
           fail: true
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}

@@ -7,15 +7,27 @@ on:
     - cron: '23 5 * * 1'
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   catalog:
     runs-on: ubuntu-24.04
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
-      - name: Verify tools.json matches site and live GitHub repos
+          package-manager-cache: false
+      - name: Check the browser script and catalog rules
+        run: |
+          node --check theme.js
+          node --check app.js
+          node --test tests/catalog.test.mjs
+      - name: Compare the site, local assets and public inventory
         run: node scripts/verify-catalog.mjs --check --github
         env:
           GH_TOKEN: ${{ github.token }}
