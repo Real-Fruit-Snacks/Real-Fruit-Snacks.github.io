@@ -1,132 +1,137 @@
-// Verifies tools.json rules, checks that index.html and app.js stay in sync with
-// tools.json, and optionally validates live GitHub public/archived status via `gh`.
-//
-//   node scripts/verify-catalog.mjs --check
-//   node scripts/verify-catalog.mjs --check --github
-import { readFileSync } from "node:fs";
+// Local checks need only Node. The optional inventory check uses the public GitHub endpoint.
 import { execFileSync } from "node:child_process";
-import { dirname, join } from "node:path";
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { buildSitemap } from "./make-sitemap.mjs";
+import { buildSitemap, render, repositoryNames, HOST } from "./build.mjs";
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const OWNER = "Real-Fruit-Snacks";
-const args = new Set(process.argv.slice(2));
-const USAGE = "usage: node scripts/verify-catalog.mjs [--check] [--github] [--help]";
+const root = fileURLToPath(new URL("../", import.meta.url));
+const read = (file) => readFileSync(resolve(root, file), "utf8");
 
-if (args.has("--help") || args.has("-h")) {
-  console.log(USAGE);
-  process.exit(0);
-}
-const unknown = [...args].filter((a) => a !== "--check" && a !== "--github");
-if (unknown.length) {
-  console.error(`unknown option: ${unknown.join(" ")}\n${USAGE}`);
-  process.exit(2);
-}
-
-const data = JSON.parse(readFileSync(join(ROOT, "tools.json"), "utf8"));
-const html = readFileSync(join(ROOT, "index.html"), "utf8");
-const js = readFileSync(join(ROOT, "app.js"), "utf8");
-const plain = (s) => String(s).replaceAll("`", "");
-const problems = [];
-
-const seen = new Set();
-for (const t of [...data.tools, ...data.around]) {
-  if (seen.has(t.repo)) problems.push(`${t.repo}: listed twice`);
-  seen.add(t.repo);
-  if (!t.description) problems.push(`${t.repo}: missing description`);
-  else if (/\.\s*$/.test(t.description)) problems.push(`${t.repo}: description ends with a period`);
-  else if (t.description.length > 64) problems.push(`${t.repo}: description is ${t.description.length} chars (>64)`);
-}
-
-for (const t of data.tools) {
-  for (const k of ["in", "out", "language"]) {
-    if (!t[k]) problems.push(`${t.repo}: missing "${k}"`);
-  }
-  for (const k of ["in", "out"]) {
-    if (t[k] && plain(t[k]).length > 40) {
-      problems.push(`${t.repo}: "${k}" is ${plain(t[k]).length} chars (>40)`);
+export function compareInventory(data, repos) {
+  const expected = new Set(repositoryNames(data));
+  const actual = new Map(repos.filter((r) => !r.private).map((r) => [r.name, r.archived]));
+  const problems = [];
+  for (const name of expected) {
+    if (!actual.has(name)) problems.push("Missing from the public account · " + name);
+    else if (actual.get(name) !== data.retired.includes(name)) {
+      problems.push("Archive status differs · " + name);
     }
   }
-  if (!html.includes(`data-repo="${t.repo}"`)) {
-    problems.push(`index.html missing active cue row data-repo="${t.repo}"`);
+  for (const name of actual.keys()) {
+    if (!expected.has(name)) problems.push("Missing from the catalog · " + name);
   }
-  if (!js.includes(`"${t.repo}": {`)) {
-    problems.push(`app.js missing TOOLS entry "${t.repo}"`);
+  if (problems.length) throw Error(problems.join("\n[x] "));
+}
+
+function publicRepos() {
+  const output = execFileSync(
+    "gh",
+    [
+      "api",
+      "--paginate",
+      "users/Real-Fruit-Snacks/repos?type=owner&per_page=100",
+      "--jq",
+      ".[] | [.name, .archived, .private] | @tsv",
+    ],
+    { encoding: "utf8" },
+  );
+  return output
+    .trim()
+    .split(/\r?\n/)
+    .map((line) => {
+      const [name, archived, hidden] = line.split("\t");
+      if (!name || !["true", "false"].includes(archived) || hidden !== "false") {
+        throw Error("Expected public repository names and archive status from GitHub");
+      }
+      return { name, archived: archived === "true" };
+    });
+}
+
+function checkFiles(data, html) {
+  const paths = new Set([
+    "assets/fonts/OFL.txt",
+    "docs/assets/cover-dark.svg",
+    "docs/assets/cover-light.svg",
+    "docs/assets/social-dark.png",
+    "assets/afterglow-dark.svg",
+    "assets/afterglow-light.svg",
+  ]);
+  const ids = [...html.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]);
+  if (ids.length !== new Set(ids).size) throw Error("Duplicate element ID");
+  const sprite = read("assets/rfs-icons.svg");
+  for (const [, attr, url] of html.matchAll(/\b(href|src|data-light)="([^"]+)"/g)) {
+    if (url.startsWith("https://")) {
+      if (attr !== "href") throw Error("External asset · " + url);
+      continue;
+    }
+    const [file, id] = url.split("#");
+    if (file) paths.add(file);
+    if (!file && !ids.includes(id)) throw Error("Missing section " + url);
+    if (file && id && !sprite.includes('id="' + id + '"')) throw Error("Missing icon " + id);
   }
-}
-
-for (const r of data.retired) {
-  if (!html.includes(`github.com/${OWNER}/${r}`)) {
-    problems.push(`index.html missing retired archive link for ${r}`);
+  for (const entry of JSON.parse(read("manifest.webmanifest")).icons) paths.add(entry.src);
+  for (const [, font] of read("assets/rfs-fonts.css").matchAll(/url\("([^"]+)"\)/g))
+    paths.add("assets/" + font);
+  for (const file of paths) {
+    if (
+      !/^[\w.-]+(?:\/[\w.-]+)*$/.test(file) ||
+      file.includes("..") ||
+      !statSync(resolve(root, file)).size
+    ) {
+      throw Error("Invalid or empty file · " + file);
+    }
   }
-  if (js.includes(`"${r}": {`)) {
-    problems.push(`app.js still lists retired repo ${r} as an active tool`);
+  for (const folder of ["assets/examples", "assets/tools"]) {
+    for (const item of readdirSync(resolve(root, folder))) {
+      if (!paths.has(folder + "/" + item)) throw Error("Unused catalog asset · " + folder + "/" + item);
+    }
   }
+  for (const t of data.tools) {
+    const image = (theme) =>
+      readFileSync(resolve(root, "assets/examples/" + t.repo + "-" + theme + ".webp"));
+    if (image("dark").equals(image("light"))) throw Error("Identical theme previews · " + t.repo);
+  }
+  if (!read("robots.txt").includes("Sitemap: " + HOST + "sitemap.xml"))
+    throw Error("Missing sitemap reference");
+  return paths.size;
 }
 
-let sitemap = "";
-try {
-  sitemap = readFileSync(join(ROOT, "sitemap.xml"), "utf8");
-} catch {
-  problems.push("sitemap.xml missing (run: node scripts/make-sitemap.mjs)");
-}
-if (sitemap && sitemap.replace(/\r\n/g, "\n") !== buildSitemap(data)) {
-  problems.push("sitemap.xml is out of date with tools.json (run: node scripts/make-sitemap.mjs)");
-}
-let robots = "";
-try {
-  robots = readFileSync(join(ROOT, "robots.txt"), "utf8");
-} catch {
-  problems.push("robots.txt missing");
-}
-if (robots && !robots.includes("Sitemap: https://real-fruit-snacks.github.io/sitemap.xml")) {
-  problems.push("robots.txt does not point at sitemap.xml");
-}
-
-if (problems.length) {
-  console.error(problems.join("\n"));
-  process.exit(1);
-}
-
-console.log(
-  `catalog verified: ${data.tools.length} active tools, ${data.around.length} supporting repos, ${data.retired.length} retired repos`
-);
-
-if (args.has("--github")) {
-  const gh = (r) =>
-    JSON.parse(
-      execFileSync("gh", ["api", `repos/${OWNER}/${r}`, "--jq", "{a: .archived, p: .private, n: .name}"], {
-        encoding: "utf8",
-      })
+function verify(github) {
+  const data = JSON.parse(read("tools.json"));
+  const html = render(data);
+  for (const [file, expected] of [
+    ["index.html", html],
+    ["sitemap.xml", buildSitemap(data)],
+  ]) {
+    if (read(file) !== expected) throw Error("Run node scripts/build.mjs to update " + file);
+  }
+  const count = checkFiles(data, html);
+  console.log(
+    `[ok] Catalog · ${data.tools.length} tools · ${data.around.length} resources · ${count} local files`,
+  );
+  if (github) {
+    compareInventory(data, publicRepos());
+    console.log(
+      `[ok] Verified ${repositoryNames(data).length} public repositories and their archive status`,
     );
-  const fails = [];
-  for (const t of [...data.tools, ...data.around]) {
-    let r;
+  }
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const args = process.argv.slice(2);
+  const usage = "node scripts/verify-catalog.mjs [--check] [--github]";
+  if (args.some((arg) => !["--check", "--github", "--help", "-h"].includes(arg))) {
+    console.error("[x] Usage · " + usage);
+    process.exitCode = 2;
+  } else if (args.includes("--help") || args.includes("-h")) {
+    console.log("[i] " + usage);
+  } else {
     try {
-      r = gh(t.repo);
-    } catch {
-      fails.push(`${t.repo}: not found on GitHub`);
-      continue;
+      verify(args.includes("--github"));
+    } catch (error) {
+      console.error("[x] " + error.message);
+      process.exitCode = 1;
     }
-    if (r.n !== t.repo) fails.push(`${t.repo}: GitHub name is ${r.n}`);
-    if (r.p) fails.push(`${t.repo}: repository is private`);
-    if (r.a) fails.push(`${t.repo}: repository is archived; move to retired`);
   }
-  for (const name of data.retired) {
-    let r;
-    try {
-      r = gh(name);
-    } catch {
-      fails.push(`${name}: retired repo not found on GitHub`);
-      continue;
-    }
-    if (r.p) fails.push(`${name}: retired repo is private`);
-    if (!r.a) fails.push(`${name}: listed as retired but not archived`);
-  }
-  if (fails.length) {
-    console.error(fails.join("\n"));
-    process.exit(1);
-  }
-  console.log("GitHub check passed: every listed repo is public and status matches.");
 }

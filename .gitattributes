@@ -1,3 +1,7 @@
-# Every clone checks text files out with LF, as they are committed: on Windows with core.autocrlf=true,
-# index.html would otherwise be CRLF and differ from what scripts/build.mjs writes.
 * text=auto eol=lf
+*.png binary
+*.webp binary
+*.woff2 binary
+*.ico binary
+# Keep product SVGs byte-identical to their published sources.
+assets/tools/*.svg -text whitespace=cr-at-eol

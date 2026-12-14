@@ -1,0 +1,132 @@
+# Maintaining the tool catalog
+
+The [public catalog](https://real-fruit-snacks.github.io/) serves static files from
+the root of `main`. The generated [index](../index.html) contains the tools, links
+and examples even when JavaScript is disabled. [app.js](../app.js) adds search,
+filters, keyboard controls, theme selection and image previews. The browser never
+calls the GitHub API to build the list. [theme.js](../theme.js) restores the visitor’s
+choice on both the catalog and the [missing-page view](../404.html).
+
+## Add or change a project
+
+Use [tools.json](../tools.json) as the source of truth. Place each public name in one
+group. Keep the GitHub spelling, including capitalization.
+
+| Group | Where it appears |
+| --- | --- |
+| `tools` | The finder, repository index and structured list of apps |
+| `around` | Resources and the repository index |
+| `other` | Names in the repository index without a project guide |
+| `retired` | Archived names in the index, excluded from search and the sitemap |
+
+The generator includes the profile, catalog and shared `.github` repository.
+The sitemap contains only project and resource pages on the catalog host.
+
+1. Copy an entry from the appropriate group. For an app, supply a short title,
+   description, platform, language, example input and output, search terms and
+   alternative text for the preview. Separate multiple platforms or languages
+   with a comma and a space.
+2. Match the name, project URL and supported platforms to the project's current
+   release. Check that the example works with the available build.
+3. Use the project's published SVG icon in `assets/tools/<repo>.svg`. Keep the
+   organization logo for the site header and footer.
+4. Capture the actual interface in both themes with sample data. Keep the task
+   visible at phone width. Remove personal paths, account names and private data
+   before capture. Save the images as `assets/examples/<repo>-dark.webp` and
+   `assets/examples/<repo>-light.webp`. Check that the same description fits both.
+5. If a project moves or retires, remove unused images and check saved links.
+   The finder uses `#tool=<repo>`. Existing lighting links such as
+   `#cue=lx-389&tool=carify` still work.
+
+## Generate and verify
+
+Node.js 24 runs the generator and tests without installed packages.
+Run these commands from the repository root.
+
+```sh
+node scripts/build.mjs
+node --check theme.js
+node --check app.js
+node --test tests/catalog.test.mjs
+node scripts/verify-catalog.mjs --check
+```
+
+The build writes `index.html` and `sitemap.xml`. The verifier compares both
+files to a fresh render. It checks local links, icon names, theme previews and
+the manifest. Commit the two generated files with the data and art they use.
+
+For a public inventory check, use an authenticated GitHub CLI.
+
+```sh
+node scripts/verify-catalog.mjs --check --github
+```
+
+The check compares the full public list in both directions, including archive
+status. A new public repository needs an entry even if it has no project page.
+Never add private projects. The [catalog workflow](../.github/workflows/check.yml)
+runs on pushes, pull requests and a weekly schedule.
+The [link check](../.github/workflows/links.yml) also runs monthly.
+
+## Refresh shared art
+
+Use one release of [rfs-brand](https://github.com/Real-Fruit-Snacks/rfs-brand)
+for the styles, fonts, sprite, organization icons and Afterglow landscape.
+Keep the font license with the fonts. Leave both static views available so the
+landscape can stay still until the visitor chooses Play.
+
+The six local WOFF2 files use only the weight ranges declared in
+[the font stylesheet](../assets/rfs-fonts.css). Each range has a readable
+default for renderers that ignore the requested weight. To refresh the fonts,
+start with the original Latin and extended Latin files from the brand release,
+then run this optional step from the catalog root with FontTools and Brotli.
+
+```python
+from pathlib import Path
+from fontTools.ttLib import TTFont
+from fontTools.varLib.instancer import instantiateVariableFont
+
+weights = {
+    "big-shoulders-stencil": (700, 850, 900),
+    "albert-sans": (400, 520, 700),
+    "azeret-mono": (400, 560, 600),
+}
+for family, limits in weights.items():
+    for subset in ("latin", "latin-ext"):
+        path = Path("assets/fonts") / f"{family}-{subset}.woff2"
+        font = TTFont(path, recalcTimestamp=False)
+        instantiateVariableFont(font, {"wght": limits}).save(path)
+```
+
+Review the result in all three browser engines before committing the updated
+font files. The normal build and tests do not need Python font tooling.
+
+To reproduce the catalog covers, put `cover-art.svg` and `cover-art-light.svg`
+from the brand repository's `docs/assets` in a working folder outside this site.
+Save the following as `cover.toml` beside the two drawings.
+
+```toml
+name = "Tool catalog"
+description = "Find local-first tools for desktop, browser and terminal"
+
+[panel]
+kind = "art"
+file = "cover-art.svg"
+file_light = "cover-art-light.svg"
+bleed = true
+```
+
+Run `python tools/make-cover.py /path/to/cover.toml` from the brand checkout.
+Copy only `cover-dark.svg`, `cover-light.svg` and `social-dark.png` to
+[docs/assets](assets/). Use that same 1280 × 640 PNG for the GitHub social preview.
+
+## Review the published page
+
+Serve the repository as described in the [README](../README.md). Check the
+default dark view, opt-in light view, keyboard focus and reduced motion at
+desktop and phone widths. Try a search with no matches, clear it and open an
+example. Confirm that the project link, source link and copied command belong
+to the same project. A blocked clipboard should leave the text selected.
+
+After Pages deploys, open the public catalog in a fresh tab. Check a saved link,
+the catalog icon, the sitemap and the social preview. Confirm the profile and
+[project links](https://rfs.tools/) still lead to the right pages.

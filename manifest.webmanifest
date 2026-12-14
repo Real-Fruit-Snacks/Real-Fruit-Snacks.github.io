@@ -1,6 +1,6 @@
 {
-  "name": "Real-Fruit-Snacks",
-  "short_name": "RFS",
+  "name": "Real-Fruit-Snacks tool catalog",
+  "short_name": "RFS Catalog",
   "icons": [
     {
       "src": "icon-192.png",
@@ -20,5 +20,10 @@
     }
   ],
   "theme_color": "#050507",
-  "background_color": "#050507"
+  "background_color": "#050507",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "browser",
+  "description": "Find local-first tools for your desktop, browser and terminal"
 }
