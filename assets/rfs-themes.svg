@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="RFS Themes">
+  <defs>
+    <linearGradient id="rise" x2="0%" y2="100%">
+      <stop offset="0" stop-color="#050507"/>
+      <stop offset=".52" stop-color="#050507"/>
+      <stop offset="1" stop-color="#1F547A" stop-opacity=".24"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#050507"/>
+  <rect width="64" height="64" rx="14" fill="url(#rise)" opacity=".72"/>
+  <rect x=".625" y=".625" width="62.75" height="62.75" rx="13.375" fill="none" stroke="#354351" stroke-width="1.25"/>
+  <path fill="#F06E2B" d="M16 40h38v14H16z"/>
+  <path fill="#FFB272" d="M40 40h14v7H40z"/>
+  <path fill="#050507" d="M13 41 41 13l14 14-27 27H15z"/>
+  <path fill="#74B8E8" d="M14 42 41 15l10 10-27 27H14z"/>
+  <path fill="#1F547A" d="m14 42 16-16 10 10-16 16H14z"/>
+  <path fill="#050507" d="M10 10h17v44H16a6 6 0 0 1-6-6z"/>
+  <path fill="#F5F7F9" d="M10 10h14v44h-8a6 6 0 0 1-6-6z"/>
+  <path fill="#C4DDEC" d="M10 24h14v12H10z"/>
+  <circle cx="17" cy="46.5" r="3.5" fill="#050507"/>
+</svg>

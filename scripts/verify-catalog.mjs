@@ -51,6 +51,8 @@ function publicRepos() {
 function checkFiles(data, html) {
   const paths = new Set([
     "assets/fonts/OFL.txt",
+    "docs/assets/cover-dark.png",
+    "docs/assets/cover-light.png",
     "docs/assets/cover-dark.svg",
     "docs/assets/cover-light.svg",
     "docs/assets/social-dark.png",
@@ -60,12 +62,12 @@ function checkFiles(data, html) {
   const ids = [...html.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]);
   if (ids.length !== new Set(ids).size) throw Error("Duplicate element ID");
   const sprite = read("assets/rfs-icons.svg");
-  for (const [, attr, url] of html.matchAll(/\b(href|src|data-light)="([^"]+)"/g)) {
+  for (const [, attr, url] of html.matchAll(/\b(href|src|data-light|data-still)="([^"]+)"/g)) {
     if (url.startsWith("https://")) {
       if (attr !== "href") throw Error("External asset · " + url);
       continue;
     }
-    const [file, id] = url.split("#");
+    const [file, id] = url.replace(/\?v=\d+\.\d+\.\d+$/, "").split("#");
     if (file) paths.add(file);
     if (!file && !ids.includes(id)) throw Error("Missing section " + url);
     if (file && id && !sprite.includes('id="' + id + '"')) throw Error("Missing icon " + id);

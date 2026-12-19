@@ -3,6 +3,8 @@
 Find local-first tools for desktop, browser and terminal
 
 <picture>
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: light)" srcset="docs/assets/cover-light.png">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/cover-dark.png">
   <source media="(prefers-color-scheme: light)" srcset="docs/assets/cover-light.svg">
   <img src="docs/assets/cover-dark.svg" alt="Tool catalog beside the sunrise over an alpine lake" width="100%">
 </picture>

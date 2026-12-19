@@ -120,6 +120,30 @@
       "site": "https://real-fruit-snacks.github.io/powershell-toolbox/",
       "preview": "The list script with format controls, a table of example repositories and a copyable command.",
       "keywords": "github git report digest list scripts powershell pwsh review repositories"
+    },
+    {
+      "repo": "privacynotes-backup-opener",
+      "title": "PrivacyNotes Backup Opener",
+      "description": "Open PrivacyNotes backups offline with your recovery phrase",
+      "language": "JavaScript",
+      "platform": "Browser",
+      "in": "A backup file and its recovery phrase",
+      "out": "A read-only copy of your notes",
+      "site": "https://real-fruit-snacks.github.io/privacynotes-backup-opener/",
+      "preview": "The offline PrivacyNotes app with a file chooser and an empty recovery phrase field.",
+      "keywords": "journal notes backup restore read offline pnbackup pnbackupz archive viewer"
+    },
+    {
+      "repo": "pwn-term",
+      "title": "pwn-term",
+      "description": "Native terminal with split panes for Windows and Linux",
+      "language": "Rust",
+      "platform": "Windows, Linux",
+      "in": "Two shell sessions",
+      "out": "Build results beside a list of files",
+      "site": "https://real-fruit-snacks.github.io/pwn-term/",
+      "preview": "Two terminal panes showing a successful test run and a list of notes.",
+      "keywords": "terminal desktop split panes tabs console local shell"
     }
   ],
   "around": [
@@ -137,7 +161,7 @@
     },
     {
       "repo": "rfs.tools",
-      "description": "Start at rfs.tools for project and GitHub links",
+      "description": "Find local-first tools from Real-Fruit-Snacks",
       "site": "https://rfs.tools/",
       "title": "rfs.tools"
     }
