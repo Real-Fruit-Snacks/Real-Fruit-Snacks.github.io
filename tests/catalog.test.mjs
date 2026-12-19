@@ -107,3 +107,16 @@ test("invalid paths, project addresses and filters cannot enter a build", () => 
     assert.throws(() => buildSitemap(data));
   }
 });
+
+test("each still is paired with its own thumbnail, separate from the six lighting cues", () => {
+  const html = render(source);
+  const cues = [...html.matchAll(/<button [^>]*data-cue="([^"]+)"/g)].map((m) => m[1]);
+  assert.equal(new Set(cues).size, cues.length);
+  assert.equal(cues.filter((id) => id.startsWith("lx-")).length, 6);
+  for (const file of ["afterglow", "stillwater", "alpine-day"]) {
+    assert.ok(cues.includes(file));
+    assert.ok(html.includes(`data-still="assets/landscapes/${file}.webp"`));
+    assert.ok(html.includes(`src="assets/landscapes/${file}-thumb.webp"`));
+    assert.ok(!html.includes(`src="assets/landscapes/${file}.webp"`));
+  }
+});

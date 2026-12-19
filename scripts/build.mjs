@@ -85,13 +85,15 @@ const icon = (n) =>
   `<svg class="rfs-icon" width="20" height="20" aria-hidden="true"><use href="assets/rfs-icons.svg#rfs-i-${n}"></use></svg>`;
 const link = (url, label, classes = "") =>
   `<a class="${classes}" href="${escape(url)}">${escape(label)} ${icon("arrow-up-right")}</a>`;
-const themeImage = (name, size) =>
-  ["dark", "light"]
-    .map(
-      (t) =>
-        `<img alt="" class="only-${t}" width="${size}" height="${size}" src="assets/${name}-${t}.svg">`,
-    )
-    .join("");
+const avatar = (size) =>
+  `<img alt="" width="${size}" height="${size}" src="assets/rfs-avatar-dark-512.png">`;
+const stills = [
+  ["afterglow", "Dawn"],
+  ["stillwater", "Steel"],
+  ["alpine-day", "Day"],
+].map(([file, label]) =>
+  `<button type="button" data-cue="${file}" data-still="assets/landscapes/${file}.webp" aria-pressed="false"><img class="view-swatch" loading="lazy" alt="" src="assets/landscapes/${file}-thumb.webp">${label}${icon("check")}</button>`,
+).join("\n          ");
 const sceneNames = [
   "Blackout",
   "Glacial Steel",
@@ -149,10 +151,12 @@ function toolRow(t) {
 }
 
 function resource(t) {
-  const artwork = t.repo === "rfs-brand" ? "book" : t.repo === "rfs-themes" ? "sun" : "globe";
+  const artwork = t.repo === "rfs-themes"
+    ? '<img src="assets/rfs-themes.svg" alt="" width="44" height="44">'
+    : icon(t.repo === "rfs-brand" ? "book" : "globe");
   return `<li>
           <a href="${escape(t.site)}">
-            <span class="resource-icon">${icon(artwork)}</span>
+            <span class="resource-icon">${artwork}</span>
             <div><h3>${escape(t.title)} ${icon("arrow-up-right")}</h3><p>${escape(t.description)}</p></div>
           </a>
         </li>`;
@@ -216,21 +220,21 @@ export function render(data) {
   <!-- rfs:jsonld -->
   <script type="application/ld+json">${JSON.stringify(schema).replaceAll("<", "\\u003c")}</script>
   <!-- /rfs:jsonld -->
-  <script src="theme.js"></script>
+  <script src="theme.js?v=3.3.0"></script>
   <link rel="preload" href="assets/fonts/big-shoulders-stencil-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/albert-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/rfs-fonts.css">
-  <link rel="stylesheet" href="assets/rfs.css">
-  <link rel="stylesheet" href="assets/rfs-components.css">
-  <link rel="stylesheet" href="styles.css">
-  <script defer src="assets/rfs-motion.js"></script>
-  <script defer src="app.js"></script>
+  <link rel="stylesheet" href="assets/rfs.css?v=3.3.0">
+  <link rel="stylesheet" href="assets/rfs-components.css?v=3.3.0">
+  <link rel="stylesheet" href="styles.css?v=3.3.0">
+  <script defer src="assets/rfs-motion.js?v=3.3.0"></script>
+  <script defer src="app.js?v=3.3.0"></script>
 </head>
 <body class="rfs-shell">
   <a class="skip" href="#catalog">Skip to tools</a>
   <header class="rfs-shell-header">
     <div class="wrap mast">
-      <a class="brand" href="#top">${themeImage("rfs-mark", 38)}Real-Fruit-Snacks</a>
+      <a class="brand" href="#top">${avatar(38)}Real-Fruit-Snacks</a>
       <nav class="navigation" aria-label="Main">
         <a href="#catalog">Tools</a>
         <a href="#resources">Resources</a>
@@ -264,8 +268,9 @@ export function render(data) {
             </div>
           </div>
           <div class="landscape js" role="group" aria-label="Afterglow landscape">
-            <button type="button" id="play">${icon("play")}${icon("pause")}<span>Play Afterglow</span></button>
-            <button type="button" id="lighting" aria-haspopup="dialog" aria-label="Choose landscape lighting" title="Choose landscape lighting">${icon("sliders")}</button>
+            <button type="button" id="play" title="Play Afterglow">${icon("play")}${icon("pause")}<span>Play Afterglow</span></button>
+            <a id="wallpapers" hidden title="Browse wallpapers" href="${HOST}rfs-brand/#library"><span>Wallpapers</span> ${icon("arrow-up-right")}</a>
+            <button type="button" id="lighting" aria-haspopup="dialog" aria-label="Choose a landscape" title="Choose a landscape">${icon("sliders")}</button>
           </div>
           <p class="sr" id="play-state" role="status"></p>
         </div>
@@ -345,7 +350,7 @@ export function render(data) {
       </section>
     </main>
     <footer class="wrap">
-      <a class="brand" href="#top">${themeImage("rfs-mark", 32)}Real-Fruit-Snacks</a>
+      <a class="brand" href="#top">${avatar(32)}Real-Fruit-Snacks</a>
       <a href="${owner}/Real-Fruit-Snacks.github.io">Catalog source</a>
       <a href="${owner}/Real-Fruit-Snacks.github.io/issues">Report an issue</a>
       <a href="#top">Back to top ${icon("arrow-right")}</a>
@@ -380,12 +385,17 @@ export function render(data) {
 
   <dialog class="rfs-dialog" id="scenes" aria-labelledby="scene-title">
     <div class="dialog-bar">
-      <h2 id="scene-title">Landscape lighting</h2>
-      <button type="button" class="rfs-btn rfs-btn-ghost close" autofocus aria-label="Close lighting options">${icon("close")}</button>
+      <h2 id="scene-title">Choose a landscape</h2>
+      <button type="button" class="rfs-btn rfs-btn-ghost close" autofocus aria-label="Close landscape options">${icon("close")}</button>
     </div>
     <div class="dialog-body">
-      <p>Choose a look for the lake. The rest of the page keeps its current theme.</p>
-      <div class="looks" role="group" aria-label="Lighting">
+      <p>This changes the lake scene only. The catalog keeps its current theme.</p>
+      <h3 id="still-heading">Still landscapes</h3>
+      <div class="looks photos" role="group" aria-labelledby="still-heading">
+          ${stills}
+      </div>
+      <h3 id="illustration-heading">Afterglow illustration</h3>
+      <div class="looks" role="group" aria-labelledby="illustration-heading">
           ${cues}
       </div>
     </div>

@@ -72,7 +72,11 @@ The [link check](../.github/workflows/links.yml) also runs monthly.
 Use one release of [rfs-brand](https://github.com/Real-Fruit-Snacks/rfs-brand)
 for the styles, fonts, sprite, organization icons and Afterglow landscape.
 Keep the font license with the fonts. Leave both static views available so the
-landscape can stay still until the visitor chooses Play.
+landscape can stay still until the visitor chooses Play. The illustrated lake
+uses six lighting cues. The three additional stills come from the v3.3
+[Afterglow collection](https://github.com/Real-Fruit-Snacks/rfs-brand/blob/main/docs/LANDSCAPES.md).
+Keep each WebP thumbnail with its 1920 × 1080 scene. The menu loads thumbnails.
+Only the selected photo is requested at full size on the catalog page.
 
 The six local WOFF2 files use only the weight ranges declared in
 [the font stylesheet](../assets/rfs-fonts.css). Each range has a readable
@@ -116,7 +120,7 @@ bleed = true
 ```
 
 Run `python tools/make-cover.py /path/to/cover.toml` from the brand checkout.
-Copy only `cover-dark.svg`, `cover-light.svg` and `social-dark.png` to
+Copy both SVG covers, the matching still PNGs and `social-dark.png` to
 [docs/assets](assets/). Use that same 1280 × 640 PNG for the GitHub social preview.
 
 ## Review the published page

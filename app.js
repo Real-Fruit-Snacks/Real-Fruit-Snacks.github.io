@@ -57,10 +57,27 @@
   const light = () => root.dataset.theme === "light";
   const dayCue = (id) => id === "lx-455" || id === "lx-512";
   function chooseScene(id) {
-    if (!sceneButtons.some((b) => b.dataset.cue === id)) return;
+    const selectedScene = sceneButtons.find((b) => b.dataset.cue === id);
+    if (!selectedScene) return;
+    const still = selectedScene.dataset.still;
     stopLandscape();
     if (dayCue(id)) $(".sky .only-light").loading = "eager";
     hero.dataset.cue = id;
+    $(".sky .photo")?.remove();
+    play.hidden = !!still;
+    $("#wallpapers").hidden = !still;
+    if (still) {
+      const photo = new Image();
+      photo.className = "photo";
+      photo.alt = "";
+      photo.addEventListener("error", () => {
+        if (!photo.isConnected) return;
+        chooseScene(light() ? "lx-512" : "lx-263");
+        message("The landscape couldn’t load. Showing the illustration.", true);
+      });
+      photo.src = still;
+      $(".sky").append(photo);
+    }
     hero.toggleAttribute("data-day", dayCue(id));
     for (const b of sceneButtons) b.setAttribute("aria-pressed", String(b.dataset.cue === id));
   }
@@ -68,16 +85,17 @@
     if (motion) {
       motion.remove();
       motion = null;
+      $("#play-state").textContent = "Afterglow stopped";
     }
     play.classList.remove("playing");
-    $("span", play).textContent = "Play Afterglow";
+    play.title = $("span", play).textContent = "Play Afterglow";
   }
   function playLandscape() {
     if (motion) {
       stopLandscape();
-      $("#play-state").textContent = "Afterglow stopped";
       return;
     }
+    $("#play-state").textContent = "Loading Afterglow";
     const frame = new Image();
     motion = frame;
     frame.className = "motion";
@@ -92,7 +110,7 @@
       $("#play-state").textContent = "Playing Afterglow";
       $(".sky").append(frame);
     });
-    $("span", play).textContent = "Stop Afterglow";
+    play.title = $("span", play).textContent = "Stop Afterglow";
     play.classList.add("playing");
     frame.src = "assets/afterglow-" + (hero.hasAttribute("data-day") ? "light" : "dark") + ".svg";
   }
@@ -103,16 +121,16 @@
   reduce.addEventListener("change", stopLandscape);
   new IntersectionObserver(
     ([entry]) => {
-      if (!entry.isIntersecting) stopLandscape();
+      if (entry.intersectionRatio < 0.05) stopLandscape();
     },
-    { root: page },
+    { root: page, threshold: 0.05 },
   ).observe(hero);
   $("#lighting").addEventListener("click", () => openDialog($("#scenes")));
   for (const b of sceneButtons)
     b.addEventListener("click", () => {
       chooseScene(b.dataset.cue);
       $("#scenes").close();
-      $("#play-state").textContent = b.textContent.trim() + " lighting selected";
+      $("#play-state").textContent = b.textContent.trim() + " selected";
     });
 
   function showMode() {
@@ -305,6 +323,10 @@
     display(selected, compactOpen || !!selected?.detail.contains(active));
     if (active && active !== document.body && active.isConnected && active !== document.activeElement)
       active.focus({ preventScroll: true });
+    if (selected && (selected.detail.contains(active) || active === selected.button)) {
+      position(selected);
+      active.scrollIntoView({ block: "nearest", behavior: "instant" });
+    }
   }
 
   // Use native modal focus handling. Dismiss on a backdrop click, never on a drag out.
@@ -484,8 +506,15 @@
       }
     }
   }
-  const resize = new ResizeObserver(() => {
-    if (splitLayout() !== directory.classList.contains("split")) reflow();
+  const resize = new ResizeObserver((entries) => {
+    if (splitLayout() !== directory.classList.contains("split")) {
+      reflow();
+    } else if (entries.some((entry) => entry.target === page)) {
+      // Rotation can move a focused action out of view without changing layout.
+      const active = document.activeElement;
+      if (selected?.detail.contains(active) || active === selected?.button)
+        active.scrollIntoView({ block: "nearest", behavior: "instant" });
+    }
     if (!menu.offsetWidth && !nav.hidden) openMenu(false);
     preview.classList.toggle("free", preview.offsetHeight + 32 > page.clientHeight);
     markSection();
@@ -501,7 +530,7 @@
     ["lx-455", "certapi"],
     ["lx-512", "open-file"],
   ]);
-  function route() {
+  function route(event) {
     const hash = location.hash.slice(1);
     const params = new URLSearchParams(hash);
     const cue = params.get("cue") || (hash.startsWith("lx-") ? hash : "");
@@ -514,11 +543,15 @@
         filter(false);
       }
       display(entry, true);
+      if (event) entry.button.focus({ preventScroll: true });
       position(entry, "start");
     } else if (!hash || hash === "top" || hash === "main-heading" || hash === "lx-001") {
       page.scrollTo({ top: 0, behavior: "instant" });
     } else if (["catalog", "resources", "standards", "repositories"].includes(hash)) {
-      document.getElementById(hash).scrollIntoView({ block: "start", behavior: "instant" });
+      if (hash === "catalog" && !splitLayout()) display(selected, false);
+      const section = document.getElementById(hash);
+      if (event) section.focus({ preventScroll: true });
+      section.scrollIntoView({ block: "start", behavior: "instant" });
     } else if (document.getElementById(name)?.closest(".other")) {
       $("#repositories").scrollIntoView({ block: "start", behavior: "instant" });
     }
