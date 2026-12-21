@@ -10,7 +10,7 @@
       "in": "A selected window or region",
       "out": "An annotated PNG or clipboard image",
       "site": "https://real-fruit-snacks.github.io/screen-mark/",
-      "preview": "The markup toolbar above a lake scene with an arrow pointing to a group of birds.",
+      "preview": "A yellow arrow and box mark five geese above the lake in Screen Mark.",
       "keywords": "screenshot annotation arrows redact capture snip annotate"
     },
     {
@@ -34,7 +34,7 @@
       "in": "A drive or folder",
       "out": "A map of disk usage by file type",
       "site": "https://real-fruit-snacks.github.io/disk-sift/",
-      "preview": "A sample disk scan with file categories, storage totals and a map of folders.",
+      "preview": "A scan of 248,612 sample files with a storage breakdown and a map of folders.",
       "keywords": "storage cleanup files programs space disk treemap inspect"
     },
     {
@@ -46,7 +46,7 @@
       "in": "A name and an illustration style",
       "out": "A fictional profile and avatar",
       "site": "https://real-fruit-snacks.github.io/identity-gen/",
-      "preview": "The avatar picker with a preview and a gallery of illustration styles.",
+      "preview": "A preview of the selected avatar beside 14 illustration styles.",
       "keywords": "avatar generator fake sample data testing profile portrait make identities"
     },
     {
@@ -58,7 +58,7 @@
       "in": "A sandbox or a T3 Code project",
       "out": "A floor with a desk for each agent",
       "site": "https://real-fruit-snacks.github.io/stage-floor/",
-      "preview": "A pixel art office with agent desks, a project sidebar and an active thread.",
+      "preview": "A pixel art office with agent desks, a workspace sidebar and the Verifier running a test.",
       "keywords": "agents coding development project desktop studio tauri hive manage T3 Code"
     },
     {
@@ -106,7 +106,7 @@
       "in": "Order history from Amazon",
       "out": "A local Markdown note for each order",
       "site": "https://real-fruit-snacks.github.io/amazon-order-sync/",
-      "preview": "Fictional orders grouped by month in the local order dashboard.",
+      "preview": "The dashboard shows monthly spending and three sample orders.",
       "keywords": "notes purchases order receipt archive markdown export save orders"
     },
     {

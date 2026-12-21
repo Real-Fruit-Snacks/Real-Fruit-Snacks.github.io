@@ -67,7 +67,7 @@ function checkFiles(data, html) {
       if (attr !== "href") throw Error("External asset · " + url);
       continue;
     }
-    const [file, id] = url.replace(/\?v=\d+\.\d+\.\d+$/, "").split("#");
+    const [file, id] = url.replace(/\?v=(?:\d+\.\d+\.\d+|[a-f0-9]{12})$/, "").split("#");
     if (file) paths.add(file);
     if (!file && !ids.includes(id)) throw Error("Missing section " + url);
     if (file && id && !sprite.includes('id="' + id + '"')) throw Error("Missing icon " + id);

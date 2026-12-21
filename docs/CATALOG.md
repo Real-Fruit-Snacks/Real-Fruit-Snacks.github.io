@@ -39,6 +39,9 @@ The sitemap contains only project and resource pages on the catalog host.
    visible at phone width. Remove personal paths, account names and private data
    before capture. Save the images as `assets/examples/<repo>-dark.webp` and
    `assets/examples/<repo>-light.webp`. Check that the same description fits both.
+   Capture both themes at the same pixel size. The build reads the WebP
+   dimensions and gives both URLs a new revision when either image changes.
+   Check the full-size view as well as the thumbnail after a refresh.
 5. If a project moves or retires, remove unused images and check saved links.
    The finder uses `#tool=<repo>`. Existing lighting links such as
    `#cue=lx-389&tool=carify` still work.
