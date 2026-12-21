@@ -15,13 +15,15 @@
   const platform = $("#platform");
   const language = $("#language");
   const preview = $("#preview");
+  const picker = $("#picker");
+  const chooser = $("#tool-picker");
+  const playLabel = RFS.reserveLabel($("#play span"), "Stop Afterglow");
   const directory = $("#directory");
   const viewer = $("#lightbox");
   const image = $("#full-size");
   const copyBox = $("#copy-box");
   let motion = null,
-    selected = null,
-    compactOpen = false;
+    selected = null;
   let feedbackTimer,
     clipboardJob = 0;
 
@@ -30,7 +32,7 @@
     clearTimeout(feedbackTimer);
     toast.className = failed ? "rfs-toast is-warn" : "rfs-toast is-ok";
     toast.hidden = false;
-    toast.textContent = text;
+    toastText.textContent = text;
     feedbackTimer = setTimeout(() => {
       toast.hidden = true;
     }, 3100);
@@ -88,7 +90,7 @@
       $("#play-state").textContent = "Afterglow stopped";
     }
     play.classList.remove("playing");
-    play.title = $("span", play).textContent = "Play Afterglow";
+    play.title = playLabel.textContent = "Play Afterglow";
   }
   function playLandscape() {
     if (motion) {
@@ -110,9 +112,9 @@
       $("#play-state").textContent = "Playing Afterglow";
       $(".sky").append(frame);
     });
-    play.title = $("span", play).textContent = "Stop Afterglow";
+    play.title = playLabel.textContent = "Stop Afterglow";
     play.classList.add("playing");
-    frame.src = "assets/afterglow-" + (hero.hasAttribute("data-day") ? "light" : "dark") + ".svg";
+    frame.src = hero.hasAttribute("data-day") ? play.dataset.light : play.dataset.dark;
   }
   play.addEventListener("click", playLandscape);
   document.addEventListener("visibilitychange", () => {
@@ -125,7 +127,7 @@
     },
     { root: page, threshold: 0.05 },
   ).observe(hero);
-  $("#lighting").addEventListener("click", () => openDialog($("#scenes")));
+  $("#lighting").addEventListener("click", (e) => openDialog($("#scenes"), e.currentTarget));
   for (const b of sceneButtons)
     b.addEventListener("click", () => {
       chooseScene(b.dataset.cue);
@@ -139,7 +141,7 @@
   }
   document.addEventListener("catalogtheme", showMode);
 
-  // Use the same content on both layouts. On a phone the detail belongs below its own row.
+  // Both layouts use the same preview and the same filtered tool order.
   const normalize = (s) =>
     s
       .toLowerCase()
@@ -172,12 +174,13 @@
       button,
       key,
       title,
+      hint,
       detail,
       terms,
       shot: $(".sample img", el),
       anchor: $(".sample", el),
     };
-    button.addEventListener("click", () => pick(row, !splitLayout() && row === selected && compactOpen));
+    button.addEventListener("click", () => pick(row));
     button.addEventListener("keydown", (e) => nextRow(e, row));
     $(".copy-link", el).addEventListener("click", () => share(row));
     $(".clone", el).addEventListener("click", () => openCopy(row));
@@ -186,8 +189,31 @@
       e.preventDefault();
       enlarge(row);
     });
+    preview.append(detail);
     return row;
   });
+
+  // Every changing field measures its own alternatives, even with large browser text.
+  // The hidden measurements have no selectable text and no accessible names.
+  const titles = rows.map((r) => r.title);
+  const copiedLink = (title) => "Link copied for " + title;
+  const toastText = RFS.reserveLabel($("#toast"), ...titles.map(copiedLink));
+  const pickedName = RFS.reserveLabel($(".current-tool span"), ...titles);
+  const summary = RFS.reserveLabel($(".tool-summary"), ...rows.map((r) => r.hint.textContent));
+  const count = RFS.reserveLabel($(".count"));
+  for (const field of [".tool-title h3", ".example div:first-child dd", ".example div:last-child dd"]) {
+    const cells = rows.map((r) => $(field, r.detail));
+    const values = cells.map((cell) => cell.textContent);
+    for (const cell of cells) RFS.reserveLabel(cell, ...values);
+  }
+  // Keep platform and language in one flowing line when space permits.
+  const metadata = rows.map((r) => $(".tool-title p", r.detail));
+  const variants = metadata.map((el) => el.textContent);
+  for (const el of metadata) {
+    const children = [...el.childNodes];
+    RFS.reserveLabel(el, ...variants).replaceChildren(...children);
+  }
+
   function syncImage(row) {
     const src = light()
       ? row.shot.dataset.light
@@ -196,29 +222,27 @@
     row.shot.loading = "eager";
     row.anchor.href = src;
   }
-  function display(row, open = true, animate = false) {
-    if (row !== selected || (!splitLayout() && !open)) clipboardJob++;
-    const split = splitLayout();
-    const show = !!row && (split || open);
+  function display(row, animate = false) {
     const last = selected;
-    if (last && (last !== row || split !== directory.classList.contains("split"))) {
-      last.detail.hidden = true;
-      last.el.append(last.detail);
-    }
-    directory.classList.toggle("split", split);
+    if (last !== row) clipboardJob++;
     selected = row;
-    compactOpen = !!row && open;
-    preview.hidden = !(split && row);
+    const split = splitLayout();
+    directory.classList.toggle("split", split);
+    $(".tools").hidden = !split;
+    picker.hidden = split;
+    preview.hidden = !row;
     for (const entry of rows) {
-      const active = show && entry === row;
+      const active = entry === row;
       entry.detail.hidden = !active;
       entry.el.classList.toggle("chosen", active);
-      entry.button.removeAttribute(split ? "aria-expanded" : "aria-pressed");
-      entry.button.setAttribute(split ? "aria-pressed" : "aria-expanded", String(active));
-      entry.button.tabIndex = split && !active ? -1 : 0;
+      entry.button.setAttribute("aria-pressed", String(active));
+      entry.button.tabIndex = active ? 0 : -1;
     }
-    if (!show) return;
-    if (split && row.detail.parentElement !== preview) preview.append(row.detail);
+    if (!row) return;
+    chooser.value = row.key;
+    pickedName.textContent = row.title;
+    summary.textContent = row.hint.textContent;
+    $(".current-tool img").src = $(".tool-face img", row.el).src;
     syncImage(row);
     if (animate && last !== row) {
       row.detail.classList.remove("appear");
@@ -228,7 +252,8 @@
   }
   function position(row, align) {
     if (!splitLayout() || preview.offsetHeight + 32 > page.clientHeight) {
-      row.el.scrollIntoView({ block: align || "nearest", behavior: "instant" });
+      const target = splitLayout() ? row.el : picker;
+      target.scrollIntoView({ block: align || "nearest", behavior: "instant" });
       return;
     }
     // Leave room for the whole sticky preview even when the chosen row is last.
@@ -249,11 +274,18 @@
       } catch {}
     }
   }
-  function pick(row, close = false, replace = false) {
-    display(row, !close, true);
-    writeRoute(close ? "#catalog" : "#tool=" + row.key, replace);
-    if (!close) position(row, splitLayout() ? "nearest" : "start");
-    else position(row);
+  function pick(row, replace = false) {
+    display(row, true);
+    writeRoute("#tool=" + row.key, replace);
+    if (splitLayout()) position(row, "nearest");
+    else $("#matches").textContent = row.title + ", " + (chooser.selectedIndex + 1) + " of " + chooser.length;
+  }
+  chooser.addEventListener("change", () => pick(rows.find((r) => r.key === chooser.value)));
+  for (const [id, step] of [["#previous", -1], ["#next", 1]]) {
+    $(id).addEventListener("click", () => {
+      const list = rows.filter((r) => !r.el.hidden);
+      pick(list[(list.indexOf(selected) + step + list.length) % list.length]);
+    });
   }
   function nextRow(e, row) {
     if (!["ArrowUp", "ArrowDown", "Home", "End"].includes(e.key) || e.ctrlKey || e.metaKey || e.altKey)
@@ -267,9 +299,8 @@
         : e.key === "End"
           ? list.at(-1)
           : list[(index + (e.key === "ArrowDown" ? 1 : -1) + list.length) % list.length];
-    if (splitLayout()) pick(target, false, true);
+    pick(target, true);
     target.button.focus({ preventScroll: true });
-    position(target, "nearest");
   }
   function filter(update = true) {
     const terms = normalize(search.value).split(/\s+/).filter(Boolean);
@@ -285,12 +316,13 @@
     $(".search kbd").hidden = !!search.value;
     for (const field of [platform, language])
       field.parentElement.classList.toggle("filtered", !!field.value);
-    $(".count").textContent = visible.length + " of " + rows.length;
+    count.textContent = visible.length + " of " + rows.length;
     $("#matches").textContent = visible.length === 1 ? "1 tool found" : visible.length + " tools found";
     $("#empty").hidden = !!visible.length;
     directory.hidden = !visible.length;
-    const keep = visible.includes(selected);
-    display(keep ? selected : visible[0], keep && compactOpen);
+    chooser.replaceChildren(...visible.map((r) => new Option(r.title, r.key)));
+    $("#previous").disabled = $("#next").disabled = visible.length <= 1;
+    display(visible.includes(selected) ? selected : visible[0]);
     if (update && location.hash !== "#catalog") writeRoute("#catalog", true);
   }
   function reset() {
@@ -315,26 +347,29 @@
     } else if ((e.key === "Enter" || e.key === "ArrowDown") && selected) {
       e.preventDefault();
       if (e.key === "Enter") pick(selected);
-      selected.button.focus();
+      const target = splitLayout() ? selected.button : chooser;
+      target.focus({ preventScroll: true });
+      position(selected, "start");
     }
   });
   function reflow() {
     const active = document.activeElement;
-    display(selected, compactOpen || !!selected?.detail.contains(active));
-    if (active && active !== document.body && active.isConnected && active !== document.activeElement)
-      active.focus({ preventScroll: true });
-    if (selected && (selected.detail.contains(active) || active === selected.button)) {
-      position(selected);
-      active.scrollIntoView({ block: "nearest", behavior: "instant" });
-    }
+    const fromList = selected && (active === selected.button || picker.contains(active));
+    display(selected);
+    if (!selected || (!fromList && !selected.detail.contains(active))) return;
+    const target = fromList ? (splitLayout() ? selected.button : chooser) : active;
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({ block: "nearest", behavior: "instant" });
   }
 
   // Use native modal focus handling. Dismiss on a backdrop click, never on a drag out.
-  function openDialog(dialog) {
+  function openDialog(dialog, trigger) {
     openMenu(false);
     clearTimeout(feedbackTimer);
     $("#toast").hidden = true;
     clipboardJob++;
+    // Pointer clicks may leave focus on the page in WebKit. Give the native dialog a return target.
+    trigger.focus({ preventScroll: true });
     dialog.showModal();
   }
   for (const dialog of all("dialog")) {
@@ -358,43 +393,56 @@
 
   const zoom = $("#zoom");
   const pan = $(".image-pan");
+  const zoomLabel = RFS.reserveLabel($("#zoom span"), "Fit image");
+  const viewTitle = RFS.reserveLabel($("#view-title"), ...titles);
   function setZoom(large) {
     viewer.classList.toggle("wide", large);
-    $("span", zoom).textContent = large ? "Fit image" : "Actual size";
+    zoomLabel.textContent = large ? "Fit image" : "Actual size";
     zoom.setAttribute("aria-label", large ? "Fit image to window" : "Actual size");
     pan.scrollTo(0, 0);
   }
   function measureImage() {
     if (!viewer.open || !image.naturalWidth) return;
-    const fits = image.naturalWidth <= innerWidth - 36 && image.naturalHeight <= innerHeight - 136;
+    const fits = image.naturalWidth <= pan.clientWidth && image.naturalHeight <= pan.clientHeight;
     if (fits && viewer.classList.contains("wide")) setZoom(false);
     if (fits && document.activeElement === zoom) $(".close", viewer).focus();
     zoom.hidden = fits;
     pan.tabIndex = viewer.classList.contains("wide") ? 0 : -1;
   }
   function enlarge(row) {
-    $("#view-title").textContent = row.title;
+    viewTitle.textContent = row.title;
     setZoom(false);
     zoom.hidden = true;
     image.alt = row.shot.alt;
     image.src = row.shot.src;
-    openDialog(viewer);
+    openDialog(viewer, row.anchor);
     measureImage();
   }
   zoom.addEventListener("click", () => {
     setZoom(!viewer.classList.contains("wide"));
     measureImage();
-    if (viewer.classList.contains("wide")) pan.focus();
+    if (viewer.classList.contains("wide")) pan.focus({ preventScroll: true });
   });
   image.addEventListener("load", measureImage);
-  window.addEventListener("resize", measureImage);
+  new ResizeObserver(measureImage).observe(pan);
   viewer.addEventListener("close", () => {
     if (!viewer.open) image.removeAttribute("src");
   });
 
-  const code = $("#command"),
-    result = $("#copy-result");
   const permalink = (row) => new URL("#tool=" + row.key, location.href).href;
+  const repository = (row) => "https://github.com/Real-Fruit-Snacks/" + row.key + ".git";
+  const copyTitle = RFS.reserveLabel(
+    $("#copy-title"),
+    ...titles.flatMap((t) => ["Clone " + t, "Link to " + t]),
+  );
+  const linkHelp = "This link opens the selected tool in the catalog.";
+  const copyHelp = RFS.reserveLabel($("#copy-help"), linkHelp);
+  const fallback = "Clipboard unavailable. Copy the selected text manually.";
+  const code = RFS.reserveLabel(
+    $("#command"),
+    ...rows.flatMap((r) => [permalink(r), "git clone " + repository(r)]),
+  );
+  const result = RFS.reserveLabel($("#copy-result"), fallback, "Copied to clipboard", "Copying…");
   function selectCode() {
     const selection = window.getSelection();
     if (!selection) return;
@@ -404,16 +452,14 @@
     selection.addRange(range);
   }
   function showCopyResult(text, failed = false) {
-    result.classList.toggle("failed", failed);
+    $("#copy-result").classList.toggle("failed", failed);
     result.textContent = text;
     if (failed) selectCode();
   }
   function openCopy(row, link = false) {
-    $("#copy-title").textContent = (link ? "Link to " : "Clone ") + row.title;
+    copyTitle.textContent = (link ? "Link to " : "Clone ") + row.title;
     $("#language-name").textContent = link ? "URL" : "Shell";
-    $("#copy-help").textContent = link
-      ? "This link opens the selected tool in the catalog."
-      : "Run this command in a terminal with Git installed.";
+    copyHelp.textContent = link ? linkHelp : "Run this command in a terminal with Git installed.";
     code.replaceChildren();
     function token(name, text) {
       const span = document.createElement("span");
@@ -425,17 +471,17 @@
     else {
       token("fn", "git ");
       token("kw", "clone ");
-      token("str", "https://github.com/Real-Fruit-Snacks/" + row.key + ".git");
+      token("str", repository(row));
     }
     showCopyResult("");
-    openDialog(copyBox);
-    if (link) showCopyResult("Clipboard unavailable. Copy the selected link manually.", true);
+    openDialog(copyBox, $(link ? ".copy-link" : ".clone", row.detail));
+    if (link) showCopyResult(fallback, true);
   }
   async function share(row) {
     const id = ++clipboardJob;
     try {
       await navigator.clipboard.writeText(permalink(row));
-      if (id === clipboardJob) message("Link copied for " + row.title);
+      if (id === clipboardJob) message(copiedLink(row.title));
     } catch {
       if (id === clipboardJob && selected === row && !row.detail.hidden) openCopy(row, true);
     }
@@ -448,7 +494,7 @@
       if (id === clipboardJob && copyBox.open) showCopyResult("Copied to clipboard");
     } catch {
       if (id === clipboardJob && copyBox.open)
-        showCopyResult("Clipboard unavailable. Copy the selected text manually.", true);
+        showCopyResult(fallback, true);
     }
   });
   copyBox.addEventListener("close", () => {
@@ -512,7 +558,7 @@
     } else if (entries.some((entry) => entry.target === page)) {
       // Rotation can move a focused action out of view without changing layout.
       const active = document.activeElement;
-      if (selected?.detail.contains(active) || active === selected?.button)
+      if (selected?.detail.contains(active) || active === selected?.button || picker.contains(active))
         active.scrollIntoView({ block: "nearest", behavior: "instant" });
     }
     if (!menu.offsetWidth && !nav.hidden) openMenu(false);
@@ -542,13 +588,12 @@
         search.value = platform.value = language.value = "";
         filter(false);
       }
-      display(entry, true);
-      if (event) entry.button.focus({ preventScroll: true });
+      display(entry);
+      if (event) (splitLayout() ? entry.button : chooser).focus({ preventScroll: true });
       position(entry, "start");
     } else if (!hash || hash === "top" || hash === "main-heading" || hash === "lx-001") {
       page.scrollTo({ top: 0, behavior: "instant" });
     } else if (["catalog", "resources", "standards", "repositories"].includes(hash)) {
-      if (hash === "catalog" && !splitLayout()) display(selected, false);
       const section = document.getElementById(hash);
       if (event) section.focus({ preventScroll: true });
       section.scrollIntoView({ block: "start", behavior: "instant" });

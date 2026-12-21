@@ -92,6 +92,7 @@ h1,
 h2,
 h3 {
   text-wrap: balance;
+  overflow-wrap: anywhere;
 }
 h2 {
   font-size: clamp(1.8rem, 3.2vw, 2.5rem);
@@ -167,6 +168,24 @@ h3 {
 .rfs-btn.rfs-btn-ghost:hover {
   color: var(--rfs-steel-ink);
   background: var(--hover);
+}
+
+/* Color and border feedback must leave adjacent actions at rest. */
+.rfs-btn:not(:disabled):hover {
+  transform: none;
+}
+.rfs-label-slot {
+  text-align: inherit;
+}
+:where(.tool-title, .tool-summary, .example, .dialog-bar, .dialog-body) .rfs-label-slot {
+  display: grid;
+  align-items: start;
+}
+.rfs-label-slot > span {
+  min-width: 0;
+}
+#page-scroll {
+  scrollbar-gutter: stable;
 }
 
 /* Persistent navigation */
@@ -315,27 +334,25 @@ footer a:hover,
 }
 .sky {
   position: absolute;
-  inset: 0 auto 0 50%;
+  /* The flight returns from the right. Keep that edge inside the frame. */
+  inset: 0 max(0px, 50% - 54rem) 0 auto;
   overflow: clip;
   pointer-events: none;
-  width: clamp(52rem, 77vw, 76rem);
-  transform: translateX(-28%);
+  width: min(70%, 76rem);
   z-index: -1;
   mask-image: linear-gradient(
     to right in oklab,
     transparent 0%,
-    #0001 16%,
-    #0004 30%,
-    #000 46%,
-    #000 84%,
-    transparent 100%
+    #0001 20%,
+    #0003 26%,
+    #000 44%
   );
 }
 .sky img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 51% 47%;
+  object-position: 100% 42%;
 }
 .sky::after,
 .view-swatch::after {
@@ -420,8 +437,8 @@ h1 {
   position: absolute;
   right: 0;
   bottom: 1.5rem;
-  display: flex;
-  align-items: center;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px;
   gap: 1px;
   overflow: hidden;
   color: var(--rfs-text);
@@ -439,6 +456,14 @@ h1 {
   min-height: 44px;
   padding: 0.5rem 0.88rem;
   font: 680 0.85rem/1.25 var(--rfs-font-sans);
+}
+.landscape :is(#play, #wallpapers) {
+  grid-area: 1 / 1;
+}
+.landscape [hidden] {
+  display: flex !important;
+  visibility: hidden;
+  pointer-events: none;
 }
 .landscape :is(button, a):hover {
   background: var(--rfs-raised);
@@ -482,10 +507,12 @@ h1 {
   margin-bottom: 1.65rem;
 }
 .count {
+  white-space: nowrap;
   font: 520 0.8rem/1.5 var(--rfs-font-mono);
   color: var(--rfs-steel-ink);
 }
 .filters {
+  min-width: 0;
   gap: 0.65rem;
 }
 .search,
@@ -495,7 +522,8 @@ h1 {
 }
 .search {
   flex: 1 1 14rem;
-  min-width: 11rem;
+  width: 16rem;
+  min-width: min(11rem, 100%);
 }
 .select {
   flex: 1 0 auto;
@@ -607,6 +635,61 @@ input::-webkit-search-cancel-button {
   height: 2rem;
   color: var(--rfs-steel-ink);
 }
+/* Compact layouts use the same preview, with a native picker and two step buttons. */
+#picker {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.72rem;
+  margin-bottom: 0.85rem;
+  scroll-margin-block: 1rem;
+}
+#picker button {
+  min-width: 44px;
+  padding: 0.55rem;
+}
+.current-tool {
+  display: flex;
+  position: relative;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--rfs-line-strong);
+  border-radius: var(--rfs-radius-sm);
+  background: var(--rfs-surface);
+  font-size: 1.12rem;
+  font-weight: 720;
+  line-height: 1.25;
+}
+.current-tool:hover {
+  border-color: var(--rfs-steel-ink);
+}
+.current-tool img {
+  flex: none;
+}
+.current-tool > span {
+  flex: 1;
+  min-width: 0;
+}
+.current-tool:focus-within {
+  outline: 2px solid var(--rfs-focus);
+  outline-offset: 3px;
+}
+.current-tool select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  background: var(--rfs-surface);
+  color: var(--rfs-text);
+}
+.tool-summary {
+  grid-column: 1 / -1;
+  color: var(--rfs-mute);
+  font-size: 0.96rem;
+  line-height: 1.4;
+}
 #directory.split {
   display: grid;
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
@@ -675,13 +758,7 @@ input::-webkit-search-cancel-button {
 .tool.chosen .tool-face :is(svg, h3) {
   color: var(--rfs-beacon-ink);
 }
-#directory:not(.split) .tool-face svg {
-  transform: rotate(90deg);
-}
-#directory:not(.split) .chosen .tool-face svg {
-  transform: rotate(-90deg);
-}
-#preview {
+.split #preview {
   position: sticky;
   top: 1rem;
 }
@@ -700,13 +777,15 @@ input::-webkit-search-cancel-button {
   justify-content: space-between;
   padding: 1.3rem 1.45rem;
 }
+.tool-title > div {
+  min-width: 0;
+  flex: 1;
+}
 .tool-title p {
   color: var(--rfs-mute);
   font-size: 0.9rem;
   line-height: 1.45;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.3rem 0.8rem;
+  overflow-wrap: anywhere;
 }
 .tool-title h3 {
   font-size: 1.57rem;
@@ -746,11 +825,15 @@ input::-webkit-search-cancel-button {
   box-shadow: 0 6px 20px #0505071f;
   border-radius: 0.24rem;
 }
+.ready .sample {
+  height: min(62vw, 24rem);
+  grid-template-rows: minmax(0, 1fr);
+}
 .split .sample {
   height: clamp(11rem, 35dvh, 21rem);
   grid-template-rows: minmax(0, 1fr);
 }
-.split .sample img {
+.ready .sample img {
   max-height: 100%;
 }
 .sample:focus-visible {
@@ -813,6 +896,9 @@ input::-webkit-search-cancel-button {
   align-items: center;
   padding: 0.1rem 1.45rem 1.38rem;
 }
+.tool-links a:first-child {
+  min-width: 10rem;
+}
 .tool-links .clone {
   margin-inline-start: auto;
   padding-inline: 0.7rem;
@@ -839,14 +925,7 @@ input::-webkit-search-cancel-button {
   outline: 2px solid var(--rfs-focus);
   outline-offset: 3px;
 }
-#directory:not(.split) .chosen .tool-face {
-  border-radius: var(--rfs-radius-md) var(--rfs-radius-md) 0 0;
-}
-#directory:not(.split) .tool-detail {
-  border-top: 0;
-  border-radius: 0 0 var(--rfs-radius-md) var(--rfs-radius-md);
-}
-#directory:not(.split) .tool-title h3 {
+.ready #directory:not(.split) .tool-title h3 {
   display: none;
 }
 html:not(.ready) .tools {
@@ -912,6 +991,8 @@ html:not(.ready) .enlarge {
 }
 .resources div {
   flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .resources h3 {
   display: flex;
@@ -1011,6 +1092,13 @@ body:has(dialog[open]) #page-scroll {
   overflow: hidden;
 }
 /* Native dialogs and clipboard feedback */
+dialog.rfs-dialog {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: calc(100vw - min(2rem, 28px));
+}
+.dialog-bar > button {
+  flex: none;
+}
 .dialog-bar {
   padding: 0.8rem 1rem 0.8rem 1.35rem;
   display: flex;
@@ -1023,10 +1111,12 @@ body:has(dialog[open]) #page-scroll {
   font-size: 1.18rem;
   line-height: 1.25;
   letter-spacing: -0.018em;
-  margin-right: auto;
+  flex: 1;
+  min-width: 0;
   overflow-wrap: anywhere;
 }
 .dialog-body {
+  min-width: 0;
   padding: 1.35rem;
 }
 .dialog-body p {
@@ -1059,7 +1149,7 @@ body:has(dialog[open]) #page-scroll {
   overflow-wrap: anywhere;
 }
 #copy-box {
-  width: min(36rem, 100% - 2rem);
+  width: min(36rem, 100% - min(2rem, 28px));
 }
 #copy-result:not(:empty) {
   margin-top: 1rem;
@@ -1073,18 +1163,18 @@ body:has(dialog[open]) #page-scroll {
   inset: auto auto 1.5rem 50%;
   translate: -50%;
   z-index: 250;
-  min-width: 12rem;
+  min-width: min(12rem, 100% - 2rem);
   max-width: calc(100% - 2rem);
+  overflow-wrap: anywhere;
   justify-content: center;
   pointer-events: none;
 }
 #lightbox {
-  width: fit-content;
-  max-width: calc(100vw - 2rem);
+  width: min(80rem, 100vw - min(2rem, 28px));
+  height: min(58rem, 100dvh - min(2rem, 28px), 67vw + 8rem);
+  max-height: calc(100dvh - min(2rem, 28px));
+  grid-template-rows: auto minmax(0, 1fr);
   overflow: hidden;
-}
-#lightbox.wide {
-  width: calc(100vw - 2rem);
 }
 #lightbox .dialog-bar {
   padding-block: 0.65rem;
@@ -1093,9 +1183,14 @@ body:has(dialog[open]) #page-scroll {
   font-size: 0.85rem;
   padding-inline: 0.72rem;
 }
+#zoom[hidden] {
+  display: inline-flex !important;
+  visibility: hidden;
+}
 .image-pan {
-  max-height: calc(100dvh - 8.5rem);
-  max-width: calc(100vw - 2.25rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   overflow: auto;
   background: var(--rfs-bg);
   overscroll-behavior: contain;
@@ -1108,7 +1203,7 @@ body:has(dialog[open]) #page-scroll {
   width: auto;
   max-width: 100%;
   height: auto;
-  max-height: calc(100dvh - 8.5rem);
+  max-height: 100%;
   object-fit: contain;
 }
 .wide .image-pan img {
@@ -1116,7 +1211,7 @@ body:has(dialog[open]) #page-scroll {
   max-height: none;
 }
 #scenes {
-  width: min(42rem, 100% - 2rem);
+  width: min(42rem, 100% - min(2rem, 28px));
 }
 #scenes h3 {
   margin: 1.4rem 0 0.7rem;
@@ -1133,6 +1228,7 @@ body:has(dialog[open]) #page-scroll {
   border: 1px solid var(--rfs-line-strong);
   border-radius: var(--rfs-radius-sm);
   padding: 0 0 0.65rem;
+  overflow-wrap: anywhere;
   overflow: hidden;
   font-size: 0.9rem;
   font-weight: 650;
@@ -1140,13 +1236,13 @@ body:has(dialog[open]) #page-scroll {
 .view-swatch {
   display: block;
   height: 5rem;
-  background: center 47% / cover url("assets/afterglow-dark-static.png");
+  background: center 47% / cover url("assets/afterglow-dark-static.png?v=3.3.2");
   position: relative;
   margin-bottom: 0.65rem;
 }
 [data-cue="lx-455"] .view-swatch,
 [data-cue="lx-512"] .view-swatch {
-  background-image: url("assets/afterglow-light-static.png");
+  background-image: url("assets/afterglow-light-static.png?v=3.3.2");
 }
 .photos .view-swatch {
   object-fit: cover;
@@ -1191,7 +1287,7 @@ body:has(dialog[open]) #page-scroll {
   object-position: 60% 50%;
 }
 [data-cue="afterglow"] .sky .photo {
-  object-position: 55.9% 50%;
+  object-position: 85% 34%;
 }
 [data-cue="alpine-day"] .sky .photo {
   object-position: 63% 50%;
@@ -1202,9 +1298,12 @@ body:has(dialog[open]) #page-scroll {
     --split: yes;
   }
 }
-@container catalog (min-width: 105rem) {
+@container catalog (min-width: 108rem) {
   .sky {
-    transform: translateX(-24%);
+    mask-image: linear-gradient(
+      to right in oklab,
+      transparent, #0001 20%, #0003 26%, #000 44%, #000 90%, transparent
+    );
   }
 }
 @container catalog (max-width: 72rem) {
@@ -1269,9 +1368,6 @@ body:has(dialog[open]) #page-scroll {
   .hero-links .rfs-btn {
     padding-inline: 0.86rem;
   }
-  .sky {
-    transform: translateX(-33%);
-  }
   .filters {
     flex: 1 1 100%;
   }
@@ -1295,13 +1391,24 @@ body:has(dialog[open]) #page-scroll {
     max-height: 22rem;
   }
 }
-@container catalog (48rem < width <= 69rem) {
+@container catalog (48rem < width <= 65rem) {
+  .sky {
+    width: 72%;
+  }
+  .hero-content {
+    min-height: 36cqw;
+  }
+  .intro {
+    padding-block: clamp(1rem, 18cqw - 7.6rem, 3.25rem);
+  }
+}
+@container catalog (48rem < width <= 69rem) or (width <= 16rem) {
   /* Leave the reflection and the birds clear of the controls on tablets. */
   .landscape :is(#play, #wallpapers) {
     width: 44px;
     padding-inline: 0;
   }
-  .landscape span {
+  .landscape :is(button, a) > span {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -1342,7 +1449,7 @@ body:has(dialog[open]) #page-scroll {
     min-height: auto;
   }
   .hero {
-    --art-height: clamp(12rem, 54vw, 21rem);
+    --art-height: min(46cqw, 21rem);
   }
   .missing h1 {
     font-size: clamp(2.4rem, 10vw, 4.2rem);
@@ -1362,15 +1469,9 @@ body:has(dialog[open]) #page-scroll {
   }
   .sky {
     width: 100%;
-    height: calc(var(--art-height) + 2rem);
-    top: auto;
-    bottom: 0;
-    left: 0;
-    transform: none;
-    mask-image: linear-gradient(to bottom in oklab, transparent, #000 25%);
-  }
-  .sky img {
-    object-position: 55% 49%;
+    height: min(50cqw, 22rem);
+    inset: auto auto 0 0;
+    mask-image: linear-gradient(to bottom in oklab, transparent, #000 14%);
   }
   /* The controls sit below the waterline at narrow widths. */
   .ready .hero-content {
@@ -1458,7 +1559,6 @@ body:has(dialog[open]) #page-scroll {
     padding: 0.52rem 0.88rem;
   }
   .tool-title p {
-    gap: 0.4rem;
     font-size: 0.84rem;
   }
   .copy-link span {
@@ -1486,12 +1586,15 @@ body:has(dialog[open]) #page-scroll {
   }
   .tool-links {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     padding: 0.08rem 0.9rem 0.9rem;
   }
   .tool-links .clone {
     grid-column: 1 / -1;
     margin: 0;
+  }
+  .tool-links a:first-child {
+    min-width: 0;
   }
   .tool-links .rfs-btn {
     font-size: 0.87rem;
@@ -1514,7 +1617,7 @@ body:has(dialog[open]) #page-scroll {
   .dialog-body {
     padding: 1rem;
   }
-  #zoom span {
+  #zoom > span {
     display: none;
   }
   #zoom {
@@ -1545,7 +1648,7 @@ body:has(dialog[open]) #page-scroll {
 @container catalog (max-width: 24rem) {
   .wrap,
   #mobile-links {
-    --edge: 0.92rem;
+    --edge: min(0.92rem, 16px);
   }
   .mast .brand {
     font-size: 0.96rem;
@@ -1576,23 +1679,146 @@ body:has(dialog[open]) #page-scroll {
   .brand {
     gap: 0.38rem;
   }
-  .tool-face img {
-    height: auto;
+  #picker {
+    gap: 0.5rem;
+  }
+  .current-tool {
+    padding: 0.55rem;
+    gap: 0.5rem;
+    font-size: 1rem;
+  }
+  .current-tool img {
+    display: none;
+  }
+  .example div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.1rem;
+  }
+  .tool-links {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dialog-bar {
+    gap: 0.4rem;
+    padding: 0.55rem;
+  }
+  .dialog-bar .close, .dialog-bar #zoom, .actions .rfs-btn, #picker button {
+    min-width: 44px;
+    min-height: 44px;
+    min-block-size: 44px;
+    padding: 0.18rem;
+  }
+  .dialog-body, .rfs-code-card pre {
+    padding: 0.6rem;
+  }
+  .rfs-code-head {
+    gap: 0.35rem;
+    padding-inline: 0.4rem;
+  }
+  #copy {
+    padding-inline: 0.4rem;
+  }
+  .looks.photos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .search kbd {
+    display: none;
+  }
+  .search input {
+    padding-inline: 56px 48px;
+  }
+  .search > svg {
+    left: 16px;
+    width: 24px;
+  }
+  .search input:placeholder-shown {
+    padding-inline-end: 12px;
+  }
+  .select select {
+    padding-inline: 12px 42px;
+  }
+  .select svg {
+    right: 12px;
+    width: 21px;
+  }
+  .resource-icon {
+    display: none;
+  }
+  .hero h1 {
+    font-size: 13vw;
+  }
+  .mast .brand span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .tool-title, .example, .tool-links {
+    padding-inline: 0.65rem;
+  }
+  .copy-link.rfs-btn {
+    min-width: 44px;
+    padding-inline: 0.25rem;
   }
 }
 @container catalog (max-width: 18rem) {
   .filters .select {
     flex: 1 1 100%;
   }
-  .brand {
-    overflow-wrap: anywhere;
+  #picker {
+    grid-template-columns: 1fr 1fr;
   }
-  .tool-links {
+  .current-tool {
+    grid-area: 1 / 1 / 2 / -1;
+  }
+  .current-tool img {
+    display: block;
+  }
+  .tool-title {
+    gap: 0.3rem;
+  }
+  .tool-title p {
+    font-size: 0.8rem;
+  }
+  #lightbox .dialog-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+  .dialog-bar h2 {
+    font-size: 0.86rem;
+  }
+  #lightbox .dialog-bar h2 {
+    font-size: 0.8rem;
+  }
+  .hero-links .rfs-btn, .tool-links .rfs-btn {
+    padding-inline: 0.25rem;
+  }
+  .looks.photos, .looks:not(.photos) {
     grid-template-columns: minmax(0, 1fr);
   }
-  .tool-face h3 button,
-  .resource-icon + div,
-  .example dd {
+  .mast {
+    min-height: 62px;
+  }
+  .intro {
+    padding-top: 1.5rem;
+  }
+  .principles article {
+    padding-inline-start: 0;
+  }
+  .principles article svg {
+    position: static;
+    margin-bottom: 0.35rem;
+  }
+  .rfs-code-head #copy svg {
+    display: none;
+  }
+  .dialog-body, .rfs-code-card pre {
+    padding: 0.4rem;
+  }
+  #copy-result {
+    overflow-wrap: anywhere;
+  }
+  .brand {
     overflow-wrap: anywhere;
   }
   .hero-links .rfs-btn {
@@ -1603,7 +1829,7 @@ body:has(dialog[open]) #page-scroll {
   .enlarge {
     transition: opacity var(--rfs-dur-fast) var(--rfs-ease);
   }
-  .tool-detail.appear {
+  .tool-detail.appear .sample img {
     animation: show-sample var(--rfs-dur-base) var(--rfs-ease);
   }
   .tool-face svg {
@@ -1612,7 +1838,6 @@ body:has(dialog[open]) #page-scroll {
   @keyframes show-sample {
     from {
       opacity: 0.2;
-      transform: translateY(5px);
     }
   }
   ::view-transition-old(root),
@@ -1643,7 +1868,15 @@ body:has(dialog[open]) #page-scroll {
     background: ButtonFace;
     color: ButtonText;
   }
-  .landscape :is(button, a):hover {
+  .landscape :is(#play, #wallpapers) {
+  grid-area: 1 / 1;
+}
+.landscape [hidden] {
+  display: flex !important;
+  visibility: hidden;
+  pointer-events: none;
+}
+.landscape :is(button, a):hover {
     background: Highlight;
     color: HighlightText;
   }
@@ -1655,7 +1888,9 @@ body:has(dialog[open]) #page-scroll {
   }
   .tool.chosen .tool-face,
   .looks button[aria-pressed="true"] {
-    border: 2px solid Highlight;
+    border-color: Highlight;
+    outline: 2px solid Highlight;
+    outline-offset: -3px;
   }
   .tool.chosen .tool-face {
     box-shadow: inset 4px 0 Highlight;

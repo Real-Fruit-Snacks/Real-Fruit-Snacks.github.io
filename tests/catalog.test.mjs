@@ -113,10 +113,31 @@ test("each still is paired with its own thumbnail, separate from the six lightin
   const cues = [...html.matchAll(/<button [^>]*data-cue="([^"]+)"/g)].map((m) => m[1]);
   assert.equal(new Set(cues).size, cues.length);
   assert.equal(cues.filter((id) => id.startsWith("lx-")).length, 6);
+  const cache = html.match(/assets\/rfs-components\.css(\?v=\d+\.\d+\.\d+)/)[1];
   for (const file of ["afterglow", "stillwater", "alpine-day"]) {
     assert.ok(cues.includes(file));
-    assert.ok(html.includes(`data-still="assets/landscapes/${file}.webp"`));
-    assert.ok(html.includes(`src="assets/landscapes/${file}-thumb.webp"`));
-    assert.ok(!html.includes(`src="assets/landscapes/${file}.webp"`));
+    assert.ok(html.includes(`data-still="assets/landscapes/${file}.webp${cache}"`));
+    assert.ok(html.includes(`src="assets/landscapes/${file}-thumb.webp${cache}"`));
+    assert.ok(!html.includes(`src="assets/landscapes/${file}.webp`));
+  }
+});
+
+test("the compact picker shares the selected preview and versioned assets", () => {
+  const html = render(source);
+  const cache = html.match(/assets\/rfs-components\.css(\?v=\d+\.\d+\.\d+)/)[1];
+  assert.match(html, /<select id="tool-picker"[^>]*aria-controls="preview"/);
+  for (const button of ["previous", "next"]) {
+    assert.ok(html.includes('id="' + button + '" aria-label='));
+  }
+  assert.equal(html.match(/id="preview"/g).length, 1);
+  for (const mode of ["dark", "light"]) {
+    assert.ok(html.includes('data-' + mode + '="assets/afterglow-' + mode + '.svg' + cache + '"'));
+    for (const tool of source.tools) {
+      assert.ok(html.includes("assets/examples/" + tool.repo + "-" + mode + ".webp" + cache));
+    }
+  }
+  const missing = readFileSync(new URL("../404.html", import.meta.url), "utf8");
+  for (const path of ["assets/rfs-components.css", "styles.css"]) {
+    assert.ok(missing.includes(path + cache));
   }
 });

@@ -87,12 +87,13 @@ const link = (url, label, classes = "") =>
   `<a class="${classes}" href="${escape(url)}">${escape(label)} ${icon("arrow-up-right")}</a>`;
 const avatar = (size) =>
   `<img alt="" width="${size}" height="${size}" src="assets/rfs-avatar-dark-512.png">`;
+const cache = "?v=3.3.2";
 const stills = [
   ["afterglow", "Dawn"],
   ["stillwater", "Steel"],
   ["alpine-day", "Day"],
 ].map(([file, label]) =>
-  `<button type="button" data-cue="${file}" data-still="assets/landscapes/${file}.webp" aria-pressed="false"><img class="view-swatch" loading="lazy" alt="" src="assets/landscapes/${file}-thumb.webp">${label}${icon("check")}</button>`,
+  `<button type="button" data-cue="${file}" data-still="assets/landscapes/${file}.webp${cache}" aria-pressed="false"><img class="view-swatch" loading="lazy" alt="" src="assets/landscapes/${file}-thumb.webp${cache}">${label}${icon("check")}</button>`,
 ).join("\n          ");
 const sceneNames = [
   "Blackout",
@@ -129,12 +130,12 @@ function toolRow(t) {
             <header class="tool-title">
               <div>
                 <h3>${name}</h3>
-                <p><span>${escape(t.platform)}</span> <span class="language">${escape(t.language)}</span></p>
+                <p><span>${escape(t.platform)}</span> · <span class="language">${escape(t.language)}</span></p>
               </div>
               <button type="button" class="rfs-btn rfs-btn-ghost copy-link js" aria-label="Copy link to ${name}" title="Copy link to ${name}">${icon("link")}<span>Copy link</span></button>
             </header>
-            <a class="sample" href="assets/examples/${key}-dark.webp" aria-label="Enlarge ${name} example">
-              <img width="1200" height="800" alt="${escape(t.preview)}" loading="lazy" decoding="async" src="assets/examples/${key}-dark.webp" data-light="assets/examples/${key}-light.webp">
+            <a class="sample" href="assets/examples/${key}-dark.webp${cache}" aria-label="Enlarge ${name} example">
+              <img width="1200" height="800" alt="${escape(t.preview)}" loading="lazy" decoding="async" src="assets/examples/${key}-dark.webp${cache}" data-light="assets/examples/${key}-light.webp${cache}">
               <span class="enlarge" aria-hidden="true">${icon("search")}</span>
             </a>
             <dl class="example">
@@ -172,7 +173,7 @@ export function render(data) {
     name: "Real-Fruit-Snacks tool catalog",
     url: HOST,
     description,
-    image: HOST + "docs/assets/social-dark.png",
+    image: HOST + "docs/assets/social-dark.png" + cache,
     mainEntity: {
       "@type": "ItemList",
       numberOfItems: named.length,
@@ -208,33 +209,33 @@ export function render(data) {
   <meta property="og:site_name" content="Real-Fruit-Snacks">
   <meta property="og:title" content="Real-Fruit-Snacks tool catalog">
   <meta property="og:description" content="${description}">
-  <meta property="og:image" content="${HOST}docs/assets/social-dark.png">
+  <meta property="og:image" content="${HOST}docs/assets/social-dark.png${cache}">
   <meta property="og:image:alt" content="The tool catalog beside a sunrise over a lake and steel blue mountains.">
   <meta property="og:image:width" content="1280">
   <meta property="og:image:height" content="640">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Real-Fruit-Snacks tool catalog">
   <meta name="twitter:description" content="${description}">
-  <meta name="twitter:image" content="${HOST}docs/assets/social-dark.png">
+  <meta name="twitter:image" content="${HOST}docs/assets/social-dark.png${cache}">
   <meta name="twitter:image:alt" content="The tool catalog beside a sunrise over a mountain lake.">
   <!-- rfs:jsonld -->
   <script type="application/ld+json">${JSON.stringify(schema).replaceAll("<", "\\u003c")}</script>
   <!-- /rfs:jsonld -->
-  <script src="theme.js?v=3.3.0"></script>
+  <script src="theme.js${cache}"></script>
   <link rel="preload" href="assets/fonts/big-shoulders-stencil-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/albert-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/rfs-fonts.css">
-  <link rel="stylesheet" href="assets/rfs.css?v=3.3.0">
-  <link rel="stylesheet" href="assets/rfs-components.css?v=3.3.0">
-  <link rel="stylesheet" href="styles.css?v=3.3.0">
-  <script defer src="assets/rfs-motion.js?v=3.3.0"></script>
-  <script defer src="app.js?v=3.3.0"></script>
+  <link rel="stylesheet" href="assets/rfs.css${cache}">
+  <link rel="stylesheet" href="assets/rfs-components.css${cache}">
+  <link rel="stylesheet" href="styles.css${cache}">
+  <script defer src="assets/rfs-motion.js${cache}"></script>
+  <script defer src="app.js${cache}"></script>
 </head>
 <body class="rfs-shell">
   <a class="skip" href="#catalog">Skip to tools</a>
   <header class="rfs-shell-header">
     <div class="wrap mast">
-      <a class="brand" href="#top">${avatar(38)}Real-Fruit-Snacks</a>
+      <a class="brand" href="#top">${avatar(38)}<span>Real-Fruit-Snacks</span></a>
       <nav class="navigation" aria-label="Main">
         <a href="#catalog">Tools</a>
         <a href="#resources">Resources</a>
@@ -254,8 +255,8 @@ export function render(data) {
     <main tabindex="0" aria-label="Tool catalog">
       <section class="hero" id="top" aria-labelledby="main-heading" tabindex="-1" data-cue="lx-263">
         <div class="sky" aria-hidden="true">
-          <img width="1600" height="800" fetchpriority="high" class="only-dark" alt="" src="assets/afterglow-dark-static.png">
-          <img width="1600" height="800" loading="lazy" class="only-light" alt="" src="assets/afterglow-light-static.png">
+          <img width="1600" height="800" fetchpriority="high" class="only-dark" alt="" src="assets/afterglow-dark-static.png${cache}">
+          <img width="1600" height="800" loading="lazy" class="only-light" alt="" src="assets/afterglow-light-static.png${cache}">
         </div>
         <div class="wrap hero-content">
           <div class="intro">
@@ -268,7 +269,7 @@ export function render(data) {
             </div>
           </div>
           <div class="landscape js" role="group" aria-label="Afterglow landscape">
-            <button type="button" id="play" title="Play Afterglow">${icon("play")}${icon("pause")}<span>Play Afterglow</span></button>
+            <button type="button" id="play" title="Play Afterglow" data-dark="assets/afterglow-dark.svg${cache}" data-light="assets/afterglow-light.svg${cache}">${icon("play")}${icon("pause")}<span>Play Afterglow</span></button>
             <a id="wallpapers" hidden title="Browse wallpapers" href="${HOST}rfs-brand/#library"><span>Wallpapers</span> ${icon("arrow-up-right")}</a>
             <button type="button" id="lighting" aria-haspopup="dialog" aria-label="Choose a landscape" title="Choose a landscape">${icon("sliders")}</button>
           </div>
@@ -298,6 +299,16 @@ export function render(data) {
           <ul class="tools" aria-label="Tools" aria-describedby="tool-help">
         ${named.map(toolRow).join("\n        ")}
           </ul>
+          <div id="picker" class="js" role="group" aria-label="Browse tools" hidden>
+            <button type="button" class="rfs-btn" id="previous" aria-label="Previous tool" title="Previous tool">${icon("arrow-left")}</button>
+            <label class="current-tool">
+              <img alt="" width="36" height="36">
+              <span aria-hidden="true"></span>${icon("chevron-down")}
+              <select id="tool-picker" aria-label="Choose a tool" aria-controls="preview"></select>
+            </label>
+            <button type="button" class="rfs-btn" id="next" aria-label="Next tool" title="Next tool">${icon("arrow-right")}</button>
+            <p class="tool-summary"></p>
+          </div>
           <aside id="preview" aria-label="Selected tool" hidden></aside>
         </div>
         <div id="empty" hidden>
@@ -359,7 +370,7 @@ export function render(data) {
 
   <dialog class="rfs-dialog" id="lightbox" aria-labelledby="view-title">
     <div class="dialog-bar">
-      <h2 id="view-title">Project example</h2>
+      <h2 id="view-title">Example</h2>
       <button type="button" class="rfs-btn rfs-btn-outline" id="zoom" aria-label="Actual size">${icon("search")} <span>Actual size</span></button>
       <button type="button" class="rfs-btn rfs-btn-ghost close" autofocus aria-label="Close preview">${icon("close")}</button>
     </div>
@@ -370,7 +381,7 @@ export function render(data) {
 
   <dialog class="rfs-dialog" id="copy-box" aria-labelledby="copy-title">
     <div class="dialog-bar">
-      <h2 id="copy-title">Clone the repository</h2>
+      <h2 id="copy-title">Clone</h2>
       <button class="rfs-btn rfs-btn-ghost close" type="button" aria-label="Close" autofocus>${icon("close")}</button>
     </div>
     <div class="dialog-body">

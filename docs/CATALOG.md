@@ -7,6 +7,11 @@ filters, keyboard controls, theme selection and image previews. The browser neve
 calls the GitHub API to build the list. [theme.js](../theme.js) restores the visitor’s
 choice on both the catalog and the [missing-page view](../404.html).
 
+The enhanced finder uses a list and a sticky preview on large screens. On
+narrow or short screens, a native picker and Previous and Next buttons step
+through the same filtered results. The selected example keeps one set of
+links in both layouts. Keep the generated project entries usable without JavaScript.
+
 ## Add or change a project
 
 Use [tools.json](../tools.json) as the source of truth. Place each public name in one
@@ -71,12 +76,20 @@ The [link check](../.github/workflows/links.yml) also runs monthly.
 
 Use one release of [rfs-brand](https://github.com/Real-Fruit-Snacks/rfs-brand)
 for the styles, fonts, sprite, organization icons and Afterglow landscape.
+The current kit uses v3.3.2. Update the asset query in [the generator](../scripts/build.mjs),
+the still-image references in [the stylesheet](../styles.css) and the
+[missing-page view](../404.html) together when refreshing the kit.
 Keep the font license with the fonts. Leave both static views available so the
 landscape can stay still until the visitor chooses Play. The illustrated lake
 uses six lighting cues. The three additional stills come from the v3.3
 [Afterglow collection](https://github.com/Real-Fruit-Snacks/rfs-brand/blob/main/docs/LANDSCAPES.md).
 Keep each WebP thumbnail with its 1920 × 1080 scene. The menu loads thumbnails.
 Only the selected photo is requested at full size on the catalog page.
+
+For Screen Mark, start the annotation demo in dark mode with the matching
+Afterglow photograph. Frame all five geese with the yellow rectangle and point
+an arrow to its lower edge. Capture the studio, then switch themes without
+reloading to preserve the annotations in the light preview.
 
 The six local WOFF2 files use only the weight ranges declared in
 [the font stylesheet](../assets/rfs-fonts.css). Each range has a readable
@@ -130,6 +143,15 @@ default dark view, opt-in light view, keyboard focus and reduced motion at
 desktop and phone widths. Try a search with no matches, clear it and open an
 example. Confirm that the project link, source link and copied command belong
 to the same project. A blocked clipboard should leave the text selected.
+
+At 320 and 390 pixels with 200% text, step through all tools with the pointer
+over Next. Repeat using the keyboard. Check that the selector, preview,
+input and output rows, links and dialog buttons stay in place with both short
+and long names. At 980 pixels, type a search, clear it and check both filters
+stay on the same row. Follow a saved project link, then use Back and Forward.
+Rotate or resize the window with focus on the selector and on a preview link.
+Check that the full flock stays visible in the Dawn photo and in the moving
+illustration, including the return from the right edge.
 
 After Pages deploys, open the public catalog in a fresh tab. Check a saved link,
 the catalog icon, the sitemap and the social preview. Confirm the profile and
