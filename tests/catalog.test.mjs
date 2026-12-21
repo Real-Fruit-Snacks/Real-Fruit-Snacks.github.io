@@ -1,7 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { render, buildSitemap, repositoryNames, validate, HOST } from "../scripts/build.mjs";
+import { render, buildSitemap, repositoryNames, validate, previewDimensions, HOST } from "../scripts/build.mjs";
 import { compareInventory } from "../scripts/verify-catalog.mjs";
 
 const source = JSON.parse(readFileSync(new URL("../tools.json", import.meta.url), "utf8"));
@@ -132,12 +133,50 @@ test("the compact picker shares the selected preview and versioned assets", () =
   assert.equal(html.match(/id="preview"/g).length, 1);
   for (const mode of ["dark", "light"]) {
     assert.ok(html.includes('data-' + mode + '="assets/afterglow-' + mode + '.svg' + cache + '"'));
-    for (const tool of source.tools) {
-      assert.ok(html.includes("assets/examples/" + tool.repo + "-" + mode + ".webp" + cache));
-    }
   }
   const missing = readFileSync(new URL("../404.html", import.meta.url), "utf8");
   for (const path of ["assets/rfs-components.css", "styles.css"]) {
     assert.ok(missing.includes(path + cache));
   }
+});
+
+test("each preview has a shared revision, a full-size link and matching dimensions", () => {
+  const html = render(source);
+  for (const { repo } of source.tools) {
+    const base = "assets/examples/" + repo + "-";
+    const dark = readFileSync(new URL("../" + base + "dark.webp", import.meta.url));
+    const light = readFileSync(new URL("../" + base + "light.webp", import.meta.url));
+    const version = "?v=" + createHash("sha256").update(dark).update(light).digest("hex").slice(0, 12);
+    const [width, height] = previewDimensions(dark, repo);
+    assert.deepEqual(previewDimensions(light, repo), [width, height]);
+    assert.ok(html.includes('href="' + base + 'dark.webp' + version + '"'));
+    const img = html.split("\n").find((line) => line.includes('src="' + base + 'dark.webp' + version + '"'));
+    assert.ok(img?.includes('width="' + width + '" height="' + height + '"'), repo);
+    assert.ok(img.includes('data-light="' + base + 'light.webp' + version + '"'), repo);
+  }
+});
+
+test("the screenshot reader handles extended, lossy and lossless WebP headers", () => {
+  const header = Buffer.alloc(30);
+  header.write("RIFF");
+  header.writeUInt32LE(header.length - 8, 4);
+  header.write("WEBPVP8X", 8);
+  header.writeUInt32LE(10, 16);
+  header.writeUIntLE(1199, 24, 3);
+  header.writeUIntLE(799, 27, 3);
+  assert.deepEqual(previewDimensions(header), [1200, 800]);
+  header[20] = 2;
+  assert.throws(() => previewDimensions(header), /still WebP/);
+  header.write("VP8 ", 12);
+  header.writeUIntBE(0x9d012a, 23, 3);
+  header.writeUInt16LE(1144, 26);
+  header.writeUInt16LE(543, 28);
+  assert.deepEqual(previewDimensions(header), [1144, 543]);
+  header.write("VP8L", 12);
+  header[20] = 0x2f;
+  header.writeUInt32LE((997 << 14) | 1239, 21);
+  assert.deepEqual(previewDimensions(header), [1240, 998]);
+  assert.throws(() => previewDimensions(header.subarray(0, 24)), /still WebP/);
+  header.write("JPEG", 8);
+  assert.throws(() => previewDimensions(header), /still WebP/);
 });

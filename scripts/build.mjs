@@ -1,4 +1,5 @@
 // Pages serves static HTML. Generate a complete, navigable catalog even without JavaScript.
+import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -117,7 +118,47 @@ function options(tools, key) {
     .join("");
 }
 
+// Read the canvas dimensions directly from the WebP header. No browser or image library needed.
+export function previewDimensions(image, file) {
+  const type = image.toString("ascii", 12, 16);
+  if (
+    image.length >= 30 &&
+    image.toString("ascii", 0, 4) === "RIFF" &&
+    image.readUInt32LE(4) === image.length - 8 &&
+    image.toString("ascii", 8, 12) === "WEBP"
+  ) {
+    if (type === "VP8X" && !(image[20] & 2)) {
+      return [1 + image.readUIntLE(24, 3), 1 + image.readUIntLE(27, 3)];
+    }
+    if (type === "VP8L" && image[20] === 0x2f) {
+      const dimensions = image.readUInt32LE(21);
+      return [1 + (dimensions & 0x3fff), 1 + ((dimensions >>> 14) & 0x3fff)];
+    }
+    if (type === "VP8 " && image.readUIntBE(23, 3) === 0x9d012a) {
+      return [image.readUInt16LE(26) & 0x3fff, image.readUInt16LE(28) & 0x3fff];
+    }
+  }
+  throw Error("Expected a still WebP preview · " + file);
+}
+
+function previewPair(repo) {
+  // Switching themes changes the filename and keeps the same revision for both previews.
+  const hash = createHash("sha256");
+  const [dark, light] = ["dark", "light"].map((theme) => {
+    const file = `assets/examples/${repo}-${theme}.webp`;
+    const image = readFileSync(resolve(root, file));
+    hash.update(image);
+    return previewDimensions(image, file);
+  });
+  const [width, height] = dark;
+  if (!width || !height || width !== light[0] || height !== light[1]) {
+    throw Error("Match the two screenshot sizes · " + repo);
+  }
+  return { width, height, revision: "?v=" + hash.digest("hex").slice(0, 12) };
+}
+
 function toolRow(t) {
+  const preview = previewPair(t.repo);
   const name = escape(t.title),
     key = escape(t.repo);
   return `<li id="${key}" class="tool" data-repo="${key}" data-platform="${escape(t.platform)}" data-language="${escape(t.language)}" data-terms="${escape(t.keywords)}">
@@ -134,8 +175,8 @@ function toolRow(t) {
               </div>
               <button type="button" class="rfs-btn rfs-btn-ghost copy-link js" aria-label="Copy link to ${name}" title="Copy link to ${name}">${icon("link")}<span>Copy link</span></button>
             </header>
-            <a class="sample" href="assets/examples/${key}-dark.webp${cache}" aria-label="Enlarge ${name} example">
-              <img width="1200" height="800" alt="${escape(t.preview)}" loading="lazy" decoding="async" src="assets/examples/${key}-dark.webp${cache}" data-light="assets/examples/${key}-light.webp${cache}">
+            <a class="sample" href="assets/examples/${key}-dark.webp${preview.revision}" aria-label="Enlarge ${name} example">
+              <img width="${preview.width}" height="${preview.height}" alt="${escape(t.preview)}" loading="lazy" decoding="async" src="assets/examples/${key}-dark.webp${preview.revision}" data-light="assets/examples/${key}-light.webp${preview.revision}">
               <span class="enlarge" aria-hidden="true">${icon("search")}</span>
             </a>
             <dl class="example">
