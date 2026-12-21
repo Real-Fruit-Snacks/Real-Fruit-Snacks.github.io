@@ -15,6 +15,7 @@ Find local-first tools for desktop, browser and terminal
 
 - Press `Ctrl` + `/` and type a task, or filter by platform and language.
 - Choose a tool to see an example, its inputs and its outputs.
+  On narrow screens, use the picker or step through matches with the arrow buttons.
 - Open the project page for downloads or a browser app.
 - Copy a direct link to a tool or its Git clone command.
 

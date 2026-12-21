@@ -62,7 +62,7 @@ function checkFiles(data, html) {
   const ids = [...html.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]);
   if (ids.length !== new Set(ids).size) throw Error("Duplicate element ID");
   const sprite = read("assets/rfs-icons.svg");
-  for (const [, attr, url] of html.matchAll(/\b(href|src|data-light|data-still)="([^"]+)"/g)) {
+  for (const [, attr, url] of html.matchAll(/\b(href|src|data-light|data-dark|data-still)="([^"]+)"/g)) {
     if (url.startsWith("https://")) {
       if (attr !== "href") throw Error("External asset · " + url);
       continue;
