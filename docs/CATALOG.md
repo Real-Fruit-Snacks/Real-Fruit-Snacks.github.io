@@ -55,7 +55,7 @@ The sitemap contains only project and resource pages on the catalog host.
 
 ## Generate and verify
 
-Node.js 24 runs the generator and tests without installed packages.
+Node.js 24 runs the generator and the catalog tests without installed packages.
 Run these commands from the repository root.
 
 ```sh
@@ -69,6 +69,15 @@ node scripts/verify-catalog.mjs --check
 The build writes `index.html` and `sitemap.xml`. The verifier compares both
 files to a fresh render. It checks local links, icon names, theme previews and
 the manifest. Commit the two generated files with the data and art they use.
+
+The browser tests cover search, filters, saved links, dialogs and the missing
+page. They need Playwright, which stays out of the repository.
+
+```sh
+npm install --no-save --package-lock=false --ignore-scripts playwright@1.64.1
+npx playwright install --only-shell chromium
+node --test tests/browser.test.mjs
+```
 
 For a public inventory check, use an authenticated GitHub CLI.
 

@@ -31,3 +31,26 @@ jobs:
         run: node scripts/verify-catalog.mjs --check --github
         env:
           GH_TOKEN: ${{ github.token }}
+
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    env:
+      PLAYWRIGHT_VERSION: 1.64.1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm install --no-save --package-lock=false --ignore-scripts "playwright@$PLAYWRIGHT_VERSION"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-chromium-shell-${{ env.PLAYWRIGHT_VERSION }}
+      # With a cached browser this only adds the system libraries.
+      - run: npx playwright install --with-deps --only-shell chromium
+      - name: Test the finder, links, dialogs and both pages
+        run: node --test tests/browser.test.mjs
