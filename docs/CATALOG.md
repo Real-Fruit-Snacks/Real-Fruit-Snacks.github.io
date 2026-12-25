@@ -28,7 +28,7 @@ group. Keep the GitHub spelling, including capitalization.
 | --- | --- |
 | `tools` | The finder, repository index and structured list of apps |
 | `around` | Resources and the repository index |
-| `other` | Names in the repository index without a project guide |
+| `other` | Names in the repository index, without links or a finder entry |
 | `retired` | Archived names in the index, excluded from search and the sitemap |
 
 The generator includes the profile, catalog and shared `.github` repository.
