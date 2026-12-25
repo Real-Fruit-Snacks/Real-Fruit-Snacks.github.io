@@ -56,7 +56,7 @@ The sitemap contains only project and resource pages on the catalog host.
 
 ## Generate and verify
 
-Node.js 24 runs the generator and the catalog tests without installed packages.
+Node.js 24.2 or newer runs the generator and the catalog tests without installed packages.
 Run these commands from the repository root.
 
 ```sh
