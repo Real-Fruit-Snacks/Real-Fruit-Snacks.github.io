@@ -263,7 +263,7 @@ export function render(data) {
   <!-- rfs:jsonld -->
   <script type="application/ld+json">${JSON.stringify(schema).replaceAll("<", "\\u003c")}</script>
   <!-- /rfs:jsonld -->
-  <script src="theme.js${cache}"></script>
+  <script src="theme.js${cache}" data-finder></script>
   <link rel="preload" href="assets/fonts/big-shoulders-stencil-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/albert-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/rfs-fonts.css">

@@ -5,7 +5,9 @@ the root of `main`. The generated [index](../index.html) contains the tools, lin
 and examples even when JavaScript is disabled. [app.js](../app.js) adds search,
 filters, keyboard controls, theme selection and image previews. The browser never
 calls the GitHub API to build the list. [theme.js](../theme.js) restores the visitor’s
-choice on both the catalog and the [missing-page view](../404.html).
+choice on both the catalog and the [missing-page view](../404.html). On the catalog
+it also reserves the finished layout before the first paint, so nothing moves when
+the finder starts. If app.js fails or stalls, the plain list returns.
 
 The enhanced finder uses a list and a sticky preview on large screens. On
 narrow or short screens, a native picker and Previous and Next buttons step
