@@ -83,6 +83,9 @@ test("both pages start with the same policy and need no inline code", () => {
     // Structured data is not code, so the policy leaves it alone.
     assert.doesNotMatch(html, /<script(?![^>]*(?: src=|application\/ld\+json))/);
     assert.doesNotMatch(html, /<style|<[^>]+ (?:style|on\w+)=/);
+    // With a policy in the page, Chrome requests nothing past the first blocking script until it has run.
+    const head = html.slice(0, html.indexOf("</head>"));
+    assert.doesNotMatch(head.slice(head.search(/<script src="\/?theme\.js/)), /<link|<script defer/);
   }
 });
 

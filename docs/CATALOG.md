@@ -17,7 +17,8 @@ links in both layouts. Keep the generated project entries usable without JavaScr
 Both pages carry the same content policy in a meta tag right after the character
 set. It allows only files from this site, so inline scripts, inline styles and
 outside images do not load. Change it in the generator and the missing-page view
-together.
+together. Keep theme.js last in the head. With a policy in the page, Chrome waits
+for the first blocking script before it requests anything that follows.
 
 ## Add or change a project
 
