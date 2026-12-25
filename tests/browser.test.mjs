@@ -21,6 +21,8 @@ after(async () => browser?.close());
 // outside request or content policy message fails the test that caused it.
 async function open(t, viewport, { path = "/", clipboard = "works", javaScriptEnabled = true, waitUntil, prepare } = {}) {
   const page = await browser.newPage({ viewport, reducedMotion: "reduce", javaScriptEnabled });
+  // Every check reads the page at once. This limit only decides how long a busy machine may take to get there.
+  page.setDefaultTimeout(120_000);
   const failures = [];
   t.after(async () => {
     await page.close();
@@ -50,6 +52,16 @@ async function open(t, viewport, { path = "/", clipboard = "works", javaScriptEn
       window.copied = text;
     };
     Object.defineProperty(navigator, "clipboard", { value: { writeText } });
+
+    // Messages hide and the plain list returns after about three seconds. A busy machine can miss
+    // that moment, so hold every timer of a second or more. A test can run the held ones itself.
+    const { setTimeout } = window;
+    window.heldTimers = [];
+    window.setTimeout = (run, ms, ...rest) => {
+      if (ms < 1000 || ms === undefined) return setTimeout(run, ms, ...rest);
+      window.heldTimers.push({ run, ms });
+      return 0;
+    };
   }, clipboard);
   await prepare?.(page);
   await page.goto(origin + path, { waitUntil });
@@ -312,24 +324,40 @@ describe("catalog", { concurrency: 4 }, () => {
 
   for (const viewport of [wide, { width: 820, height: 1180 }, narrow]) {
     test(`A slow script moves nothing after the first paint at ${viewport.width} px`, async (t) => {
+      let release;
+      const held = new Promise((done) => (release = done));
       const page = await open(t, viewport, {
+        waitUntil: "commit",
         prepare: async (page) => {
           await page.addInitScript(() => {
             window.shifts = [];
-            new PerformanceObserver((list) => {
-              for (const entry of list.getEntries()) window.shifts.push(entry.value);
-            }).observe({ type: "layout-shift", buffered: true });
+            const add = (entries) => window.shifts.push(...entries.map((entry) => entry.value));
+            const observer = new PerformanceObserver((list) => add(list.getEntries()));
+            observer.observe({ type: "layout-shift", buffered: true });
+            // The second frame starts after the first one is laid out and has reported its shifts.
+            window.settle = async () => {
+              for (let i = 0; i < 2; i++) await new Promise((done) => requestAnimationFrame(done));
+              add(observer.takeRecords());
+            };
           });
           await page.route("**/app.js*", async (route) => {
-            await new Promise((done) => setTimeout(done, 800));
+            await held;
             await route.fallback();
           });
         },
       });
+      // Late web fonts move text as well. Let them settle, then count only what the script moves.
+      await page.waitForFunction(() => performance.getEntriesByName("first-contentful-paint").length);
+      await page.evaluate(async () => {
+        await document.fonts.ready;
+        await window.settle();
+        window.shifts.length = 0;
+      });
+      release();
       await page.waitForSelector("html.ready");
       const shift = await page.evaluate(async () => {
-        await document.fonts.ready;
-        await new Promise((done) => setTimeout(done, 300));
+        await document.querySelector("#preview .tool-detail:not([hidden]) .sample img").decode();
+        await window.settle();
         return window.shifts.reduce((sum, value) => sum + value, 0);
       });
       assert.ok(shift < 0.01, `Layout shift ${shift}`);
@@ -346,9 +374,18 @@ describe("catalog", { concurrency: 4 }, () => {
         await route.fallback();
       }),
     });
+    // Catch the reserved layout first. Before theme.js runs there is no .enhanced either.
     await page.waitForSelector("html.enhanced");
+    const delays = await page.evaluate(() =>
+      window.heldTimers.splice(0).map(({ run, ms }) => {
+        run();
+        return ms;
+      }),
+    );
+    assert.equal(delays.length, 1);
+    assert.ok(delays[0] <= 5000, `The plain list returns after ${delays[0]} ms`);
     await page.waitForSelector("html:not(.enhanced)");
-    assert.ok(await page.locator(`.tool a[href="${tools[0].site}"]`).isVisible());
+    await page.locator(`.tool a[href="${tools[0].site}"]`).waitFor();
     release();
     await page.waitForSelector("html.enhanced.ready");
     await expectTool(page, tools[0]);
