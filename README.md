@@ -35,7 +35,7 @@ Filters run in the browser. Project links take you to the individual sites.
 
 ## Update the catalog
 
-Edit [tools.json](tools.json), then rebuild and check the site with Node.js 24.
+Edit [tools.json](tools.json), then rebuild and check the site with Node.js 24.2 or newer.
 
 ```sh
 node scripts/build.mjs
