@@ -1,6 +1,6 @@
 // Local checks need only Node. The optional inventory check uses the public GitHub endpoint.
 import { execFileSync } from "node:child_process";
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { readFileSync, readdirSync, realpathSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildSitemap, render, repositoryNames, HOST } from "./build.mjs";
@@ -120,7 +120,8 @@ function verify(github) {
   }
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+// Node resolves links in the module address, so resolve them in the command as well.
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
   const usage = "node scripts/verify-catalog.mjs [--check] [--github]";
   if (args.some((arg) => !["--check", "--github", "--help", "-h"].includes(arg))) {

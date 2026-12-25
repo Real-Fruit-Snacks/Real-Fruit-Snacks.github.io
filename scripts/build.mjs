@@ -1,6 +1,6 @@
 // Pages serves static HTML. Generate a complete, navigable catalog even without JavaScript.
 import { createHash } from "node:crypto";
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -460,7 +460,8 @@ export function render(data) {
 `;
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+// Node resolves links in the module address, so resolve them in the command as well.
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
   if (args.some((n) => !["--help", "-h"].includes(n))) {
     console.error("[x] Usage · node scripts/build.mjs");

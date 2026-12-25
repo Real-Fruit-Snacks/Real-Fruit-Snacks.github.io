@@ -1,7 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmdirSync, symlinkSync, unlinkSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { render, buildSitemap, repositoryNames, validate, previewDimensions, HOST } from "../scripts/build.mjs";
 import { compareInventory } from "../scripts/verify-catalog.mjs";
 
@@ -215,4 +219,20 @@ test("the first view and the stylesheet load light artwork", () => {
   const missing = readFileSync(new URL("../404.html", import.meta.url), "utf8");
   assert.ok(size(portrait) <= 10_000, portrait);
   assert.ok(missing.includes(`src="/${portrait}"`));
+});
+
+test("the build and the verifier also run from a linked folder", (t) => {
+  const folder = mkdtempSync(join(tmpdir(), "catalog-"));
+  const link = join(folder, "scripts");
+  symlinkSync(fileURLToPath(new URL("../scripts", import.meta.url)), link, "junction");
+  t.after(() => {
+    unlinkSync(link);
+    rmdirSync(folder);
+  });
+  // An unknown option stops both before they read or write a file.
+  for (const script of ["build.mjs", "verify-catalog.mjs"]) {
+    const { status, stderr } = spawnSync(process.execPath, [join(link, script), "--unknown"], { encoding: "utf8" });
+    assert.match(stderr, /Usage/, script);
+    assert.equal(status, 2, script);
+  }
 });
