@@ -39,7 +39,8 @@ jobs:
 
   browser:
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
+    # On a broken page every test waits up to two minutes. Leave time to name them all.
+    timeout-minutes: 15
     env:
       PLAYWRIGHT_VERSION: 1.64.1
     steps:
