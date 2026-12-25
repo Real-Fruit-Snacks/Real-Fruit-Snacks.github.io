@@ -12,6 +12,11 @@ narrow or short screens, a native picker and Previous and Next buttons step
 through the same filtered results. The selected example keeps one set of
 links in both layouts. Keep the generated project entries usable without JavaScript.
 
+Both pages carry the same content policy in a meta tag right after the character
+set. It allows only files from this site, so inline scripts, inline styles and
+outside images do not load. Change it in the generator and the missing-page view
+together.
+
 ## Add or change a project
 
 Use [tools.json](../tools.json) as the source of truth. Place each public name in one
