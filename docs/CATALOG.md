@@ -88,7 +88,7 @@ node scripts/verify-catalog.mjs --check --github
 The check compares the full public list in both directions, including archive
 status. A new public repository needs an entry even if it has no project page.
 Never add private projects. The [catalog workflow](../.github/workflows/check.yml)
-runs on pushes, pull requests and a weekly schedule.
+runs on pushes to `main`, pull requests and a weekly schedule.
 The [link check](../.github/workflows/links.yml) also runs monthly.
 
 ## Refresh shared art
