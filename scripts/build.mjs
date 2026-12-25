@@ -87,7 +87,7 @@ const icon = (n) =>
 const link = (url, label, classes = "") =>
   `<a class="${classes}" href="${escape(url)}">${escape(label)} ${icon("arrow-up-right")}</a>`;
 const avatar = (size) =>
-  `<img alt="" width="${size}" height="${size}" src="assets/rfs-avatar-dark-512.png">`;
+  `<img alt="" width="${size}" height="${size}" src="assets/rfs-avatar-dark-128.webp">`;
 const cache = "?v=3.3.2";
 const stills = [
   ["afterglow", "Dawn"],
@@ -296,8 +296,8 @@ export function render(data) {
     <main tabindex="0" aria-label="Tool catalog">
       <section class="hero" id="top" aria-labelledby="main-heading" tabindex="-1" data-cue="lx-263">
         <div class="sky" aria-hidden="true">
-          <img width="1600" height="800" fetchpriority="high" class="only-dark" alt="" src="assets/afterglow-dark-static.png${cache}">
-          <img width="1600" height="800" loading="lazy" class="only-light" alt="" src="assets/afterglow-light-static.png${cache}">
+          <img width="1600" height="800" fetchpriority="high" class="only-dark" alt="" src="assets/afterglow-dark-static.webp${cache}">
+          <img width="1600" height="800" loading="lazy" class="only-light" alt="" src="assets/afterglow-light-static.webp${cache}">
         </div>
         <div class="wrap hero-content">
           <div class="intro">
