@@ -180,6 +180,7 @@
       shot: $(".sample img", el),
       anchor: $(".sample", el),
     };
+    row.shot.style.setProperty("--ratio", row.shot.getAttribute("width") / row.shot.getAttribute("height"));
     button.addEventListener("click", () => pick(row));
     button.addEventListener("keydown", (e) => nextRow(e, row));
     $(".copy-link", el).addEventListener("click", () => share(row));
@@ -604,7 +605,7 @@
   }
   window.addEventListener("hashchange", route);
 
-  root.classList.add("ready");
+  root.classList.add("enhanced", "ready");
   showMode();
   filter(false);
   route();

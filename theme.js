@@ -10,6 +10,14 @@
       document.querySelector('meta[name="color-scheme"]').content = "light";
     }
   } catch {}
+  // Give the catalog its final layout before the first paint. Deferred scripts have run when the
+  // document is loaded, so return to the plain list if app.js failed by then or takes too long.
+  if ("finder" in document.currentScript.dataset) {
+    root.classList.add("enhanced");
+    const check = () => root.classList.toggle("enhanced", root.classList.contains("ready"));
+    document.addEventListener("DOMContentLoaded", check, { once: true });
+    setTimeout(check, 3000);
+  }
   document.addEventListener(
     "DOMContentLoaded",
     () => {
