@@ -251,6 +251,8 @@ describe("catalog", { concurrency: 4 }, () => {
     await page.locator("#preview .copy-link:visible").click();
     await page.locator("#toast").waitFor();
     assert.equal(await page.evaluate(() => window.copied), HOST + "#tool=port-sync");
+    await page.evaluate(() => window.heldTimers.splice(0).forEach(({ run }) => run()));
+    assert.ok(await page.locator("#toast").isHidden(), "The message stays");
     await page.locator("#preview .clone:visible").click();
     assert.equal(await page.locator("#command").textContent(), command);
     await page.locator("#copy").click();
