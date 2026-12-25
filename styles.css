@@ -1236,13 +1236,13 @@ dialog.rfs-dialog {
 .view-swatch {
   display: block;
   height: 5rem;
-  background: center 47% / cover url("assets/afterglow-dark-static.png?v=3.3.2");
+  background: center 47% / cover url("assets/afterglow-dark-static.webp?v=3.3.2");
   position: relative;
   margin-bottom: 0.65rem;
 }
 [data-cue="lx-455"] .view-swatch,
 [data-cue="lx-512"] .view-swatch {
-  background-image: url("assets/afterglow-light-static.png?v=3.3.2");
+  background-image: url("assets/afterglow-light-static.webp?v=3.3.2");
 }
 .photos .view-swatch {
   object-fit: cover;

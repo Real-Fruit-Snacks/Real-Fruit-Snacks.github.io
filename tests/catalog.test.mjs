@@ -180,3 +180,21 @@ test("the screenshot reader handles extended, lossy and lossless WebP headers", 
   header.write("JPEG", 8);
   assert.throws(() => previewDimensions(header), /still WebP/);
 });
+
+test("the first view and the stylesheet load light artwork", () => {
+  const file = (path) => path.replace(/^\//, "").replace(/\?.*$/, "");
+  const size = (path) => readFileSync(new URL("../" + file(path), import.meta.url)).length;
+  const html = render(source);
+  // Lazy images wait until they are near the view.
+  const eager = [...html.matchAll(/<img (?![^>]*loading="lazy")[^>]*\bsrc="([^"]+)"/g)].map((m) => m[1]);
+  assert.ok(eager.some((path) => path.includes("afterglow-dark-static")));
+  const total = [...new Set(eager)].reduce((sum, path) => sum + size(path), 0);
+  assert.ok(total <= 200_000, `The first view loads ${total} bytes of images`);
+  const styles = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
+  for (const [, path] of styles.matchAll(/url\("([^"]+)"\)/g)) assert.ok(size(path) <= 200_000, path);
+  // Both pages share one portrait.
+  const portrait = eager.find((path) => path.includes("rfs-avatar"));
+  const missing = readFileSync(new URL("../404.html", import.meta.url), "utf8");
+  assert.ok(size(portrait) <= 10_000, portrait);
+  assert.ok(missing.includes(`src="/${portrait}"`));
+});

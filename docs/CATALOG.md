@@ -89,6 +89,24 @@ uses six lighting cues. The three additional stills come from the v3.3
 Keep each WebP thumbnail with its 1920 × 1080 scene. The menu loads thumbnails.
 Only the selected photo is requested at full size on the catalog page.
 
+The two still views and the header portrait are WebP copies of PNG files in the
+brand checkout. Run this from the catalog root with Pillow 13.0.0 to rebuild
+them. Compare the ridges with the originals in both themes before lowering the
+quality. At 80 the thin contour lines on the far ridges disappear.
+
+```python
+from pathlib import Path
+from PIL import Image
+
+brand = Path("/path/to/rfs-brand/docs/assets")
+for name in ("afterglow-dark-static", "afterglow-light-static"):
+    with Image.open(brand / f"{name}.png") as still:
+        still.convert("RGB").save(f"assets/{name}.webp", quality=90, method=6)
+with Image.open(brand / "rfs-avatar-dark-512.png") as portrait:
+    small = portrait.convert("RGBA").resize((128, 128), Image.Resampling.LANCZOS)
+    small.save("assets/rfs-avatar-dark-128.webp", quality=90, alpha_quality=90, method=6)
+```
+
 For Screen Mark, start the annotation demo in dark mode with the matching
 Afterglow photograph. Frame all five geese with the yellow rectangle and point
 an arrow to its lower edge. Capture the studio, then switch themes without
