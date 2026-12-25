@@ -347,9 +347,13 @@ describe("catalog", { concurrency: 4 }, () => {
         },
       });
       // Late web fonts move text as well. Let them settle, then count only what the script moves.
-      await page.waitForFunction(() => performance.getEntriesByName("first-contentful-paint").length);
+      // Ask each font: in Firefox document.fonts.ready also waits for the script held here.
+      await page.waitForFunction(() => {
+        const fonts = [...document.fonts].map((font) => font.status);
+        const painted = performance.getEntriesByName("first-contentful-paint").length;
+        return painted && fonts.includes("loaded") && !fonts.includes("loading");
+      });
       await page.evaluate(async () => {
-        await document.fonts.ready;
         await window.settle();
         window.shifts.length = 0;
       });
