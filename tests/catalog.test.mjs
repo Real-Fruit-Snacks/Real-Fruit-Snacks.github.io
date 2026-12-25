@@ -71,6 +71,21 @@ test("missing pages keep their links and artwork at any path depth", () => {
   }
 });
 
+test("both pages start with the same policy and need no inline code", () => {
+  const pages = [render(source), readFileSync(new URL("../404.html", import.meta.url), "utf8")];
+  const policies = pages.map(
+    (html) => html.match(/<meta charset="utf-8">\n  <meta http-equiv="Content-Security-Policy" content="([^"]+)">/)?.[1],
+  );
+  assert.match(policies[0] ?? "", /^default-src 'none'; script-src 'self'; style-src 'self';/);
+  assert.equal(policies[1], policies[0]);
+  assert.doesNotMatch(policies[0], /unsafe|https?:|\*/);
+  for (const html of pages) {
+    // Structured data is not code, so the policy leaves it alone.
+    assert.doesNotMatch(html, /<script(?![^>]*(?: src=|application\/ld\+json))/);
+    assert.doesNotMatch(html, /<style|<[^>]+ (?:style|on\w+)=/);
+  }
+});
+
 test("the sitemap includes only addresses on the catalog host", () => {
   const wanted = [
     HOST,
