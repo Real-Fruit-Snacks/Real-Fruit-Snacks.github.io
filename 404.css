@@ -1,0 +1,75 @@
+:root {
+  color-scheme: dark;
+  --bg: #050507;
+  --text: #f4f5f8;
+  --mute: #b3b5c0;
+  --link: #74b8e8;
+  --button: #f06e2b;
+  --label: #050507;
+  --focus: #ff9254;
+}
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f5f7f9;
+  --text: #0d1016;
+  --mute: #474d59;
+  --link: #164669;
+  --button: #ad3d0a;
+  --label: #fff;
+  --focus: #ad3d0a;
+}
+body {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 1.0625rem/1.6 system-ui, sans-serif;
+}
+main {
+  box-sizing: border-box;
+  width: min(36rem, 100%);
+  padding: 2rem 1.25rem;
+}
+h1 {
+  margin: 1.5rem 0 0.75rem;
+  font-size: clamp(2rem, 9vw, 3rem);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+p {
+  margin: 0 0 1rem;
+  color: var(--mute);
+}
+code {
+  color: var(--text);
+  font: 0.94em ui-monospace, Consolas, monospace;
+}
+#guess {
+  min-height: 1.6em;
+  color: var(--text);
+  font-size: 1.1875rem;
+}
+#guess a {
+  color: var(--link);
+  font-weight: 650;
+}
+.button {
+  display: inline-block;
+  margin-top: 0.5rem;
+  padding: 0.7rem 1.25rem;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: var(--button);
+  color: var(--label);
+  font-weight: 650;
+  text-decoration: none;
+}
+.button:hover {
+  text-decoration: underline;
+}
+a:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}

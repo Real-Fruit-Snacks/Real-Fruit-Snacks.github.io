@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://real-fruit-snacks.github.io/sitemap.xml
+Sitemap: https://rfs.tools/sitemap.xml
