@@ -1,52 +1,25 @@
-# Real-Fruit-Snacks tool catalog
+# Real-Fruit-Snacks.github.io
 
-Find local-first tools for desktop, browser and terminal
+Leads visitors from real-fruit-snacks.github.io to rfs.tools
 
-<picture>
-  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: light)" srcset="docs/assets/cover-light.png">
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/cover-dark.png">
-  <source media="(prefers-color-scheme: light)" srcset="docs/assets/cover-light.svg">
-  <img src="docs/assets/cover-dark.svg" alt="Tool catalog beside the sunrise over an alpine lake" width="100%">
-</picture>
+The tool catalog lives at [rfs.tools](https://rfs.tools/), in
+[its own repository](https://github.com/Real-Fruit-Snacks/rfs.tools).
+Project pages such as [Screen Mark](https://real-fruit-snacks.github.io/screen-mark/)
+keep this address. Each one is published from its own repository.
 
-[Browse tools](https://real-fruit-snacks.github.io/#catalog) · [Repository index](https://real-fruit-snacks.github.io/#repositories) · [Brand manual](https://real-fruit-snacks.github.io/rfs-brand/)
+- [index.html](index.html) opens rfs.tools. With JavaScript it keeps the rest of
+  the link, so `#tool=open-file` still opens Open File. Without it, the page
+  refreshes to the front page of rfs.tools.
+- [404.html](404.html) shows for an address that no project uses. It suggests the
+  closest name from the [project list](https://rfs.tools/tools.json) of rfs.tools.
+- [robots.txt](robots.txt) covers the project pages too and names the
+  [sitemap](https://rfs.tools/sitemap.xml) that lists them.
 
-## Find a project
+## Check a change
 
-- Press `Ctrl` + `/` and type a task, or filter by platform and language.
-- Choose a tool to see an example, its inputs and its outputs.
-  On narrow screens, use the picker or step through matches with the arrow buttons.
-- Open the project page for downloads or a browser app.
-- Copy a direct link to a tool or its Git clone command.
+Run `node --test tests/pages.test.mjs` with Node.js 24. No packages are needed.
+The script in index.html is allowed by its hash. If you edit it, the test
+prints the new one.
 
-For example, [Screen Mark](https://real-fruit-snacks.github.io/#tool=screen-mark)
-turns a selected window or region into an annotated image.
-
-## Run locally
-
-From the repository root, serve the checked-in files with Python 3.
-
-```sh
-python -m http.server 8000 --bind 127.0.0.1
-```
-
-Open [the local catalog](http://127.0.0.1:8000/). No build or package install is required.
-Filters run in the browser. Project links take you to the individual sites.
-
-## Update the catalog
-
-Edit [tools.json](tools.json), then rebuild and check the site with Node.js 24.2 or newer.
-
-```sh
-node scripts/build.mjs
-node --test tests/catalog.test.mjs
-node scripts/verify-catalog.mjs --check
-```
-
-See the [maintenance guide](docs/CATALOG.md) for artwork, inventory checks and publishing.
-[Report a broken link](https://github.com/Real-Fruit-Snacks/Real-Fruit-Snacks.github.io/issues) in this repository.
-
-## License
-
-The bundled fonts use the [SIL Open Font License](assets/fonts/OFL.txt).
-This site has no separate code license. Each linked project has its own terms.
+Add or change a project in the rfs.tools repository, not here.
+[Report a broken link](https://github.com/Real-Fruit-Snacks/rfs.tools/issues) there as well.

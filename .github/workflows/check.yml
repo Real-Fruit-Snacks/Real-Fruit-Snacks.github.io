@@ -5,20 +5,16 @@ on:
     branches: [main]
   pull_request:
   schedule:
-    - cron: '23 5 * * 1'
+    - cron: '41 6 4 * *'
   workflow_dispatch:
 
 permissions:
   contents: read
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
-  catalog:
+  pages:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -27,36 +23,13 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
-      - name: Check the browser script and catalog rules
-        run: |
-          node --check theme.js
-          node --check app.js
-          node --test tests/catalog.test.mjs
-      - name: Compare the site, local assets and public inventory
-        run: node scripts/verify-catalog.mjs --check --github
+      - run: node --test tests/pages.test.mjs
+      - uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: >-
+            --no-progress --max-retries 4 --retry-wait-time 10 --timeout 30
+            --accept 200,206 --root-dir .
+            README.md index.html 404.html
+          fail: true
         env:
-          GH_TOKEN: ${{ github.token }}
-
-  browser:
-    runs-on: ubuntu-24.04
-    # On a broken page every test waits up to two minutes. Leave time to name them all.
-    timeout-minutes: 15
-    env:
-      PLAYWRIGHT_VERSION: 1.64.1
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 24
-          package-manager-cache: false
-      - run: npm install --no-save --package-lock=false --ignore-scripts "playwright@$PLAYWRIGHT_VERSION"
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-chromium-shell-${{ env.PLAYWRIGHT_VERSION }}
-      # With a cached browser this only adds the system libraries.
-      - run: npx playwright install --with-deps --only-shell chromium
-      - name: Test the finder, links, dialogs and both pages
-        run: node --test tests/browser.test.mjs
+          GITHUB_TOKEN: ${{ github.token }}
