@@ -23,3 +23,7 @@ prints the new one.
 
 Add or change a project in the rfs.tools repository, not here.
 [Report a broken link](https://github.com/Real-Fruit-Snacks/rfs.tools/issues) there as well.
+
+## License
+
+[MIT](LICENSE), artwork included. The RFS name and logo are not covered.
