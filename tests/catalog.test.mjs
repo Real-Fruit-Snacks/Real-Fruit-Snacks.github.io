@@ -15,8 +15,9 @@ const inventory = repositoryNames(source).map((name) => ({
   archived: source.retired.includes(name),
 }));
 
-test("every public name appears exactly once and private projects are excluded", () => {
+test("every public name appears exactly once, without private projects and forks", () => {
   compareInventory(source, [...inventory, { name: "private-example", private: true }]);
+  compareInventory(source, [...inventory, { name: "forked-example", archived: true, fork: true }]);
   assert.throws(() => compareInventory(source, inventory.slice(1)), /Missing from the public account/);
   assert.throws(
     () => compareInventory(source, [...inventory, { name: "new-app", archived: false }]),
