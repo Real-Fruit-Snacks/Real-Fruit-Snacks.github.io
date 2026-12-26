@@ -80,7 +80,7 @@ npx playwright install --only-shell chromium
 node --test tests/browser.test.mjs
 ```
 
-For a public inventory check, use an authenticated GitHub CLI.
+For a public inventory check, use an authenticated GitHub CLI. It leaves forks out.
 
 ```sh
 node scripts/verify-catalog.mjs --check --github

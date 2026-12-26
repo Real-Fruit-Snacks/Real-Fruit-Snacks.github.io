@@ -10,7 +10,10 @@ const read = (file) => readFileSync(resolve(root, file), "utf8");
 
 export function compareInventory(data, repos) {
   const expected = new Set(repositoryNames(data));
-  const actual = new Map(repos.filter((r) => !r.private).map((r) => [r.name, r.archived]));
+  // A fork is a copy of someone else's project, so it does not belong in the catalog.
+  const actual = new Map(
+    repos.filter((r) => !r.private && !r.fork).map((r) => [r.name, r.archived]),
+  );
   const problems = [];
   for (const name of expected) {
     if (!actual.has(name)) problems.push("Missing from the public account · " + name);
@@ -32,7 +35,7 @@ function publicRepos() {
       "--paginate",
       "users/Real-Fruit-Snacks/repos?type=owner&per_page=100",
       "--jq",
-      ".[] | [.name, .archived, .private] | @tsv",
+      ".[] | [.name, .archived, .private, .fork] | @tsv",
     ],
     { encoding: "utf8" },
   );
@@ -40,11 +43,11 @@ function publicRepos() {
     .trim()
     .split(/\r?\n/)
     .map((line) => {
-      const [name, archived, hidden] = line.split("\t");
-      if (!name || !["true", "false"].includes(archived) || hidden !== "false") {
+      const [name, archived, hidden, fork] = line.split("\t");
+      if (!name || ![archived, fork].every((v) => ["true", "false"].includes(v)) || hidden !== "false") {
         throw Error("Expected public repository names and archive status from GitHub");
       }
-      return { name, archived: archived === "true" };
+      return { name, archived: archived === "true", fork: fork === "true" };
     });
 }
 
