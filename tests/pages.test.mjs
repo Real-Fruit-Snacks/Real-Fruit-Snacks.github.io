@@ -32,19 +32,23 @@ test("links go to rfs.tools or to files in this repository", () => {
   assert.match(read("robots.txt"), /^Sitemap: https:\/\/rfs\.tools\/sitemap\.xml$/m);
 });
 
-async function suggestion(pathname, fetch) {
+async function suggestion(pathname, fetch, theme) {
   const added = [];
+  const dataset = {};
   let ready;
   runInNewContext(read("404.js"), {
     location: { pathname },
     fetch,
+    localStorage: { getItem: (key) => (key === "rfs-theme" ? theme : null) },
     document: {
+      documentElement: { dataset },
       addEventListener: (type, run) => (ready = run),
       createElement: () => ({}),
       querySelector: () => ({ append: (...parts) => added.push(...parts) }),
     },
   });
   await ready();
+  assert.equal(dataset.theme, theme);
   return added[1]?.href;
 }
 
@@ -71,4 +75,6 @@ test("a mistyped address suggests the project it was meant for", async () => {
     assert.equal(await suggestion(path, fetch), expected, path);
   }
   assert.equal(await suggestion("/carfy/", async () => Promise.reject(new Error("Offline"))), undefined);
+  assert.equal(await suggestion("/carfy/", fetch, "light"), "/carify/");
+  assert.ok(missing.includes(`connect-src ${new URL(home).origin};`));
 });
